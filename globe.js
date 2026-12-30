@@ -329,6 +329,15 @@
     { name: "Mid-Atlantic Ridge", lat: 0, lon: -25, alt: 2.2 },
     { name: "Dogger Bank (shallow shelf)", lat: 54.75, lon: 2, alt: 1.9 }
   ];
+  var PUBLISHED_DEPTHS = {
+    titanic: { m: "~3,800 m", ft: "12,500 ft", water: "North Atlantic Ocean" },
+    britannic: { m: "~120 m", ft: "400 ft", water: "Aegean Sea, Kea Channel" },
+    bismarck: { m: "~4,791 m", ft: "15,719 ft", water: "North Atlantic Ocean" },
+    indianapolis: { m: "~5,500 m", ft: "18,000 ft", water: "Philippine Sea" },
+    arizona: { m: "~12 m", ft: "38 ft", water: "Pearl Harbor, Hawaii" },
+    fitzgerald: { m: "~162 m", ft: "530 ft", water: "Lake Superior" },
+    earhart: { m: "~5,000\u20135,500 m", ft: "16,400\u201318,000 ft", water: "Central Pacific Ocean, near Howland Island" }
+  };
   var WRECKS = [
     {
       id: "titanic",
@@ -350,7 +359,7 @@
       lon: 24.28389,
       date: "Sank 21 November 1916",
       story: "Titanic's younger sister, serving as a hospital ship, struck a mine in the Kea Channel, Greece, and sank in under an hour; Jacques Cousteau found the wreck in 1975.",
-      depth: "about 122 m (400 ft)",
+      depth: "about 120 m (400 ft)",
       note: "The third sister, RMS Olympic, was never wrecked: she was retired in 1935 and scrapped at Jarrow, England, in 1935\u201337.",
       dist: 1.5
     },
@@ -387,10 +396,44 @@
       date: "Sank 7 December 1941",
       story: "Sunk at her mooring on Battleship Row during the attack on Pearl Harbor, with 1,177 crew lost. The wreck is a war grave and memorial.",
       depth: "about 12 m (38 ft)",
-      note: "The harbour here is only about 12 m deep, so the grid cell mostly reflects the surrounding harbour floor.",
+      note: "The USS Arizona Memorial spans the sunken battleship.",
       dist: 1.35
+    },
+    {
+      id: "fitzgerald",
+      name: "SS Edmund Fitzgerald",
+      short: "Edmund Fitzgerald",
+      lat: 46 + 59.9 / 60,
+      lon: -(85 + 6.6 / 60),
+      date: "Sank 10 November 1975",
+      story: "The Great Lakes freighter sank in a severe storm in eastern Lake Superior, about 17 miles north-west of Whitefish Point, with the loss of all 29 crew; no distress call was received.",
+      depth: "about 162 m (530 ft)",
+      note: "The wreck lies in two large pieces in Canadian waters of Lake Superior and is protected as a grave site.",
+      dist: 1.5
+    },
+    {
+      id: "earhart",
+      name: "Amelia Earhart last reported location",
+      short: "Earhart last reported location (estimate)",
+      lat: 0.8072,
+      lon: -176.6165,
+      date: "Last radio message: 2 July 1937, 08:43 local time",
+      story: "Last message: \u201CWe are on the line 157 337\u2026\u201D. A following transmission, logged as questionable, read \u201CWe are running on line north and south.\u201D Earhart and Fred Noonan appear to have believed they were near Howland Island.",
+      depth: "surrounding sea about 5,000\u20135,500 m",
+      note: "Estimated location only: the radio message gave no exact position. The marker is placed at Howland Island, the point the reported 157\xB0/337\xB0 line of position was planned to pass through. The pink dashed line shows that line of position, not the aircraft's known track. The depth shown is the typical depth of the surrounding sea in the ETOPO 2022 grid.",
+      dist: 1.6
     }
   ];
+  function landmarkVisible(wk, wrecks, missing) {
+    return wk.id === "earhart" ? wrecks || missing : wrecks;
+  }
+  function positionLinePoint(bearing, km) {
+    const lat = 0.8072 * Math.PI / 180, lon = -176.6165 * Math.PI / 180;
+    const d = km / 6371, b = bearing * Math.PI / 180;
+    const p2 = Math.asin(Math.sin(lat) * Math.cos(d) + Math.cos(lat) * Math.sin(d) * Math.cos(b));
+    const l2 = lon + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(lat), Math.cos(d) - Math.sin(lat) * Math.sin(p2));
+    return [p2 * 180 / Math.PI, l2 * 180 / Math.PI];
+  }
   var MH_ATSB = [[[-33.57, 94.46], [-32.72, 95.47], [-32.96, 95.78], [-34.84, 93.57], [-34.92, 93.6], [-35, 93.51], [-36.26, 91.79], [-36.33, 91.74], [-36.27, 91.87], [-36.34, 91.77], [-36.3, 91.85], [-36.38, 91.82], [-35.18, 93.47], [-36.33, 91.92], [-36.44, 91.88], [-35.56, 93.14], [-36.46, 91.91], [-36.47, 91.99], [-36.52, 91.98], [-36.49, 92.06], [-36.58, 91.98], [-36.6, 92.04], [-38.23, 89.56], [-39.25, 87.72], [-40.08, 86.04], [-40.05, 85.98], [-40.01, 86.01], [-40, 85.92], [-39.88, 86.12], [-39.94, 85.93], [-39.8, 86.04], [-39.82, 85.74], [-39.77, 85.8], [-39.78, 85.69], [-39.74, 85.72], [-39.74, 85.66], [-39.66, 85.64], [-39.68, 85.58], [-39.64, 85.62], [-39.52, 85.47], [-39.49, 85.52], [-39.5, 85.44], [-39.46, 85.49], [-39.5, 85.37], [-39.45, 85.46], [-39.46, 85.41], [-39.42, 85.44], [-39.43, 85.4], [-39.29, 85.26], [-39.21, 85.34], [-39.25, 85.22], [-39.18, 85.3], [-39.2, 85.19], [-39.11, 85.39], [-39.15, 85.28], [-39.06, 85.32], [-39.13, 85.12], [-38.3, 86.75], [-38.52, 86.17], [-36.92, 89.06], [-35.65, 91.01], [-35.73, 91.18], [-35.77, 91.15], [-35.8, 91.21], [-34.33, 93.24], [-34.84, 92.63], [-34.34, 93.34], [-34.42, 93.35], [-34.54, 93.21], [-34.46, 93.4], [-33.57, 94.46]]];
   var MH_2018 = [[[-32.1, 95.48], [-32.37, 95.28], [-34.11, 93.27], [-34.37, 92.78], [-34.84, 92.18], [-34.98, 92.08], [-35.02, 91.9], [-35.2, 91.75], [-35.65, 91.08], [-35.72, 91.08], [-35.78, 91.2], [-35.24, 91.99], [-35.1, 92.11], [-35.08, 92.3], [-34.92, 92.38], [-34.71, 92.65], [-34.66, 92.79], [-34.73, 92.94], [-34.59, 93.09], [-34.47, 93.4], [-32.77, 95.42], [-32.95, 95.73], [-33.12, 95.66], [-33.52, 95.13], [-33.67, 95.04], [-33.95, 94.6], [-34.46, 94.11], [-34.57, 93.8], [-34.67, 93.84], [-34.8, 93.6], [-35.01, 93.53], [-36.23, 91.83], [-36.31, 91.73], [-36.4, 91.73], [-36.52, 91.89], [-36.34, 91.98], [-36.33, 92.08], [-36.12, 92.3], [-36.07, 92.44], [-36.01, 92.44], [-35.98, 92.57], [-35.83, 92.69], [-35.49, 93.22], [-35.41, 93.24], [-35.31, 93.46], [-35.24, 93.48], [-35.04, 93.79], [-34.96, 93.76], [-34.96, 93.84], [-34.26, 94.7], [-32.78, 96.33], [-32.1, 95.48]], [[-31.46, 96.43], [-32.08, 95.5], [-32.51, 96.35], [-31.92, 97.26], [-31.46, 96.43]], [[-28.32, 99.06], [-29.93, 97.73], [-31.23, 96.49], [-31.71, 97.1], [-30.8, 98.03], [-28.75, 99.74], [-28.32, 99.06]], [[-26.61, 100.34], [-28.27, 99.1], [-28.42, 99.25], [-28.71, 99.75], [-27.04, 101.01], [-26.61, 100.34]], [[-26.36, 100.82], [-26.35, 100.98], [-26.24, 100.99], [-26.17, 101.08], [-26.18, 101.2], [-26.28, 101.28], [-26.09, 101.48], [-25.03, 102.08], [-24.97, 102.22], [-25.01, 102.38], [-25.27, 102.4], [-25.42, 102.26], [-25.62, 102.23], [-25.87, 101.98], [-26.45, 101.67], [-26.66, 101.47], [-26.67, 101.23], [-26.43, 101.11], [-26.6, 101.04], [-26.61, 100.78], [-26.5, 100.7], [-26.36, 100.82]]];
   var MH_ARC = [[-24.5, 102.2], [-24.7, 102.08], [-24.9, 101.96], [-25.1, 101.83], [-25.3, 101.71], [-25.5, 101.58], [-25.7, 101.45], [-25.9, 101.32], [-26.1, 101.19], [-26.3, 101.05], [-26.5, 100.91], [-26.7, 100.78], [-26.9, 100.64], [-27.1, 100.49], [-27.3, 100.35], [-27.5, 100.2], [-27.7, 100.06], [-27.9, 99.91], [-28.1, 99.75], [-28.3, 99.6], [-28.5, 99.44], [-28.7, 99.29], [-28.9, 99.12], [-29.1, 98.96], [-29.3, 98.8], [-29.5, 98.63], [-29.7, 98.46], [-29.9, 98.28], [-30.1, 98.11], [-30.3, 97.93], [-30.5, 97.75], [-30.7, 97.57], [-30.9, 97.38], [-31.1, 97.19], [-31.3, 97], [-31.5, 96.81], [-31.7, 96.61], [-31.9, 96.41], [-32.1, 96.21], [-32.3, 96], [-32.5, 95.79], [-32.7, 95.58], [-32.9, 95.36], [-33.1, 95.14], [-33.3, 94.92], [-33.5, 94.69], [-33.7, 94.46], [-33.9, 94.22], [-34.1, 93.98], [-34.3, 93.74], [-34.5, 93.49], [-34.7, 93.24], [-34.9, 92.98], [-35.1, 92.72], [-35.3, 92.45], [-35.5, 92.18], [-35.7, 91.9], [-35.9, 91.62], [-36.1, 91.33], [-36.3, 91.04], [-36.5, 90.74], [-36.7, 90.44], [-36.9, 90.12], [-37.1, 89.81], [-37.3, 89.48], [-37.5, 89.15], [-37.7, 88.81], [-37.9, 88.46], [-38.1, 88.1], [-38.3, 87.74], [-38.5, 87.36], [-38.7, 86.98], [-38.9, 86.58], [-39.1, 86.18], [-39.3, 85.76], [-39.5, 85.33], [-39.7, 84.89], [-39.9, 84.43]];
@@ -1052,36 +1095,55 @@
           const q = projectPt(lp, pr);
           if (q.vis) {
             const short = z.id === "mh-atsb" ? "MH370 search 2014\u201317" : z.id === "mh-2018" ? "MH370 search 2018" : z.id === "mh-radar" ? "Last radar contact" : z.id === "ae-howland" ? "Howland Island" : z.id === "bermuda" ? "Bermuda Triangle" : "Nikumaroro";
-            label(short, q.x + 6, q.y - 10, "#fff4e0");
+            if (z.id === "ae-howland") label(short, q.x - x.measureText(short).width - 12, q.y - 20, "#fff4e0");
+            else label(short, q.x + 6, q.y - 10, "#fff4e0");
           }
         });
       }
-      if (P0.wrecks) {
-        for (const wk of WRECKS) {
-          const q = projectPt(llVec(wk.lat, wk.lon), pr);
-          if (!q.vis) continue;
-          const selected = !!P0.sel && P0.sel.kind === "wreck" && P0.sel.id === wk.id;
-          const r = selected ? 8 : 6;
-          x.beginPath();
+      if (P0.wrecks || P0.missing) {
+        const nw = positionLinePoint(337, 130), se = positionLinePoint(157, 130);
+        x.beginPath();
+        traceRing(x, densifyRing([nw, [0.8072, -176.6165], se], 0.4, false), pr, false);
+        x.setLineDash([6, 4]);
+        x.strokeStyle = "rgba(20,0,15,0.65)";
+        x.lineWidth = 4;
+        x.stroke();
+        x.strokeStyle = "#ff8ad8";
+        x.lineWidth = 2;
+        x.stroke();
+        x.setLineDash([]);
+        const a = projectPt(llVec(nw[0], nw[1]), pr), b = projectPt(llVec(se[0], se[1]), pr);
+        if (a.vis) label("337\xB0", a.x + 5, a.y - 6, "#ffb3e6");
+        if (b.vis) label("157\xB0", b.x + 5, b.y + 6, "#ffb3e6");
+      }
+      for (const wk of WRECKS) {
+        if (!landmarkVisible(wk, P0.wrecks, P0.missing)) continue;
+        const q = projectPt(llVec(wk.lat, wk.lon), pr);
+        if (!q.vis) continue;
+        const selected = !!P0.sel && P0.sel.kind === "wreck" && P0.sel.id === wk.id;
+        const r = selected ? 8 : 6;
+        x.beginPath();
+        if (wk.id === "earhart") x.arc(q.x, q.y, r + 1, 0, Math.PI * 2);
+        else {
           x.moveTo(q.x, q.y - r);
           x.lineTo(q.x + r, q.y);
           x.lineTo(q.x, q.y + r);
           x.lineTo(q.x - r, q.y);
           x.closePath();
-          x.fillStyle = selected ? "#ffffff" : "#ff3b30";
-          x.fill();
-          x.lineWidth = 2;
-          x.strokeStyle = "#1a0500";
-          x.stroke();
-          if (selected) {
-            x.beginPath();
-            x.arc(q.x, q.y, r + 5, 0, Math.PI * 2);
-            x.strokeStyle = "#ff3b30";
-            x.lineWidth = 2;
-            x.stroke();
-          }
-          label(wk.short, q.x + r + 4, q.y, "#ffffff");
         }
+        x.fillStyle = selected ? "#ffffff" : wk.id === "earhart" ? "#ff8ad8" : "#ff3b30";
+        x.fill();
+        x.lineWidth = 2;
+        x.strokeStyle = "#1a0500";
+        x.stroke();
+        if (selected) {
+          x.beginPath();
+          x.arc(q.x, q.y, r + 5, 0, Math.PI * 2);
+          x.strokeStyle = wk.id === "earhart" ? "#ff8ad8" : "#ff3b30";
+          x.lineWidth = 2;
+          x.stroke();
+        }
+        label(wk.short, q.x + r + 4, q.y, "#ffffff");
       }
     }
     drawOverlayRef.current = drawOverlay;
@@ -1097,12 +1159,23 @@
       const sx = clientX - rect.left, sy = clientY - rect.top;
       const pr = projRef.current;
       const P0 = P.current;
-      if (P0.wrecks) {
-        for (const wk of WRECKS) {
-          const q = projectPt(llVec(wk.lat, wk.lon), pr);
-          if (q.vis && Math.hypot(q.x - sx, q.y - sy) <= 14) return { sel: { kind: "wreck", id: wk.id }, lat: wk.lat, lon: wk.lon, dist: wk.dist };
+      let nearest = null;
+      let best = 23;
+      for (const wk of WRECKS) {
+        if (!landmarkVisible(wk, P0.wrecks, P0.missing)) continue;
+        const q = projectPt(llVec(wk.lat, wk.lon), pr);
+        if (!q.vis) continue;
+        let distance = Math.hypot(q.x - sx, q.y - sy);
+        const selected = !!P0.sel && P0.sel.kind === "wreck" && P0.sel.id === wk.id;
+        const labelLeft = q.x + (selected ? 8 : 6) + 4;
+        const labelWidth = wk.short.length * 7;
+        if (sx >= labelLeft && sx <= labelLeft + labelWidth && Math.abs(sy - q.y) <= 9) distance = Math.min(distance, 21);
+        if (distance < best) {
+          best = distance;
+          nearest = wk;
         }
       }
+      if (nearest) return { sel: { kind: "wreck", id: nearest.id }, lat: nearest.lat, lon: nearest.lon, dist: nearest.dist };
       if (P0.missing) {
         const ll = screenToLL(clientX, clientY);
         if (!ll) return null;
@@ -1209,7 +1282,12 @@
       }
       const r = readPoint(g, ll.lat, ll.lon);
       let s = fmtLL(r.lat, r.lon) + " \xB7 ";
-      if (r.cls === 1) s += r.elev >= 0 ? "Land, " + fmtInt(r.elev) + " m above sea level" : "Land, " + fmtInt(-r.elev) + " m below sea level";
+      const hovered = hitOverlay(e.clientX, e.clientY);
+      const hoveredWreck = hovered && hovered.sel.kind === "wreck" ? WRECKS.find((w) => w.id === hovered.sel.id) : void 0;
+      if (hoveredWreck) {
+        const d = PUBLISHED_DEPTHS[hoveredWreck.id];
+        s = hoveredWreck.short + " \xB7 " + d.water + " \xB7 " + d.m + " (" + d.ft + ")";
+      } else if (r.cls === 1) s += r.elev >= 0 ? "Land, " + fmtInt(r.elev) + " m above sea level" : "Land, " + fmtInt(-r.elev) + " m below sea level";
       else if (r.cls === 2) s += "Lake / inland water, bed or surface " + fmtInt(r.elev) + " m";
       else s += "Depth " + fmtInt(Math.max(0, -r.elev)) + " m";
       setTip(s);
@@ -1326,6 +1404,14 @@
     const d = Math.max(0, -r.elev);
     return fmtInt(d) + " m (" + fmtInt(d * FT) + " ft)";
   }
+  function LandmarkReadout(props) {
+    const theme = (0, import_canvas.useGrokTheme)();
+    const wk = WRECKS.find((w) => w.id === props.id);
+    const d = PUBLISHED_DEPTHS[props.id];
+    if (!wk || !d) return null;
+    const sub = { color: theme.text.secondary, fontSize: 14 };
+    return /* @__PURE__ */ React.createElement("div", { "data-landmark": wk.id, style: { border: "1px solid " + theme.border.default, borderRadius: 12, padding: "14px 16px", fontFamily: theme.font.family, minHeight: 120, boxSizing: "border-box" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 24 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 260px" } }, /* @__PURE__ */ React.createElement("div", { style: sub }, wk.id === "earhart" ? "Depth of the surrounding sea" : "Water depth at the wreck"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 30, lineHeight: "36px", color: theme.text.primary, fontWeight: 600, marginTop: 2 } }, d.m, " ", /* @__PURE__ */ React.createElement("span", { style: { fontSize: 18, color: theme.text.secondary, fontWeight: 400 } }, "\xB7 ", d.ft)), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, marginTop: 6 } }, d.water, " \xB7 ", wk.name)), /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 220px" } }, /* @__PURE__ */ React.createElement("div", { style: sub }, wk.id === "earhart" ? "Estimated location" : wk.id === "indianapolis" ? "Approximate location" : "Location of the wreck"), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, fontSize: 18, marginTop: 2 } }, fmtLL(wk.lat, wk.lon)), /* @__PURE__ */ React.createElement("div", { style: { ...sub, marginTop: 4 } }, "Decimal: ", wk.lat.toFixed(3), ", ", wk.lon.toFixed(3)))));
+  }
   function OverlayInfo(props) {
     const theme = (0, import_canvas.useGrokTheme)();
     const box = { border: "1px solid " + theme.border.default, borderRadius: 12, padding: "12px 16px", marginTop: 10, fontFamily: theme.font.family };
@@ -1333,7 +1419,7 @@
     if (props.sel.kind === "wreck") {
       const wk = WRECKS.find((w) => w.id === props.sel.id);
       if (!wk) return null;
-      return /* @__PURE__ */ React.createElement("div", { style: box }, /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, fontWeight: 600, fontSize: 18 } }, wk.name), /* @__PURE__ */ React.createElement("div", { style: sub }, wk.date, " \xB7 ", fmtLL(wk.lat, wk.lon)), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, marginTop: 6 } }, wk.story), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, marginTop: 6 } }, "Published depth: ", wk.depth), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary } }, "Depth in the globe data at this point: ", gridDepthText(props.r)), wk.note ? /* @__PURE__ */ React.createElement("div", { style: { ...sub, marginTop: 6 } }, wk.note) : null);
+      return /* @__PURE__ */ React.createElement("div", { style: box }, /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, fontWeight: 600, fontSize: 18 } }, wk.name), /* @__PURE__ */ React.createElement("div", { style: sub }, wk.date, wk.id === "earhart" ? " \xB7 estimated location" : "", " \xB7 ", fmtLL(wk.lat, wk.lon)), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, marginTop: 6 } }, wk.story), wk.note ? /* @__PURE__ */ React.createElement("div", { style: { ...sub, marginTop: 6 } }, wk.note) : null);
     }
     const z = ZONES.find((q) => q.id === props.sel.id);
     if (!z) return null;
@@ -1471,11 +1557,11 @@
       },
       /* @__PURE__ */ React.createElement(import_canvas.Section, null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginBottom: 10 } }, /* @__PURE__ */ React.createElement(import_canvas.Toggle, { label: "Exaggerated relief", value: exag, onChange: (v) => setExag(v) }), /* @__PURE__ */ React.createElement(import_canvas.Toggle, { label: "Auto-rotate", value: spin, onChange: (v) => setSpin(v) }), /* @__PURE__ */ React.createElement(import_canvas.Toggle, { label: "Historic wrecks", value: wrecks, onChange: (v) => {
         setWrecks(v);
-        if (!v && sel && sel.kind === "wreck") setSel(null);
+        if (!v && sel && sel.kind === "wreck" && !(sel.id === "earhart" && missing)) setSel(null);
       } }), /* @__PURE__ */ React.createElement(import_canvas.Toggle, { label: "Still missing", value: missing, onChange: (v) => {
         setMissing(v);
-        if (!v && sel && sel.kind === "zone") setSel(null);
-      } }), /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, failed ? "Some depth data could not be loaded." : grid ? "Depth data loaded: 2\u2032 global grid" : "Loading depth data\u2026 " + loadedN + "/16")), /* @__PURE__ */ React.createElement(Globe, { grid, exag, spin, pick, onPick, wrecks, missing, sel, onSelect }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Go to:"), SPOTS.map((s) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: s.name, label: s.name, variant: "quiet", onClick: () => jump(s) }))), wrecks ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Historic wrecks:"), WRECKS.map((wk) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: wk.id, label: wk.short, variant: "quiet", onClick: () => goWreck(wk) }))) : null, missing ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Still missing:"), ZONES.map((z) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: z.id, label: z.name.replace(" \xB7 ", ": "), variant: "quiet", onClick: () => goZone(z) }))) : null, /* @__PURE__ */ React.createElement("div", { style: { marginTop: 12 } }, /* @__PURE__ */ React.createElement(Readout, { r: reading, loading: !grid }), sel ? /* @__PURE__ */ React.createElement(OverlayInfo, { sel, r: reading }) : null), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement(Legend, null)), /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", style: { position: "absolute", left: 0, top: 0, width: 2, height: 2, overflow: "hidden", opacity: 0.01, pointerEvents: "none" } }, /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        if (!v && sel && (sel.kind === "zone" || sel.kind === "wreck" && sel.id === "earhart" && !wrecks)) setSel(null);
+      } }), /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, failed ? "Some depth data could not be loaded." : grid ? "Depth data loaded: 2\u2032 global grid" : "Loading depth data\u2026 " + loadedN + "/16")), /* @__PURE__ */ React.createElement(Globe, { grid, exag, spin, pick, onPick, wrecks, missing, sel, onSelect }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Go to:"), SPOTS.map((s) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: s.name, label: s.name, variant: "quiet", onClick: () => jump(s) }))), wrecks ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Historic wrecks:"), WRECKS.filter((wk) => wk.id !== "earhart").map((wk) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: wk.id, label: wk.short, variant: "quiet", onClick: () => goWreck(wk) }))) : null, missing ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Still missing:"), ZONES.map((z) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: z.id, label: z.name.replace(" \xB7 ", ": "), variant: "quiet", onClick: () => goZone(z) }))) : null, wrecks || missing ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, alignItems: "center" } }, WRECKS.filter((wk) => wk.id === "earhart").map((wk) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: wk.id, label: wk.name, variant: "quiet", onClick: () => goWreck(wk) }))) : null, /* @__PURE__ */ React.createElement("div", { style: { marginTop: 12 } }, sel && sel.kind === "wreck" ? /* @__PURE__ */ React.createElement(LandmarkReadout, { id: sel.id }) : /* @__PURE__ */ React.createElement(Readout, { r: reading, loading: !grid }), sel ? /* @__PURE__ */ React.createElement(OverlayInfo, { sel, r: reading }) : null), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement(Legend, null)), /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", style: { position: "absolute", left: 0, top: 0, width: 2, height: 2, overflow: "hidden", opacity: 0.01, pointerEvents: "none" } }, /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-00"] = el;
       }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-00.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-01"] = el;
@@ -1508,7 +1594,7 @@
       }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-32.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-33"] = el;
       }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-33.webp", alt: "Ocean depth data tile" })))),
-      /* @__PURE__ */ React.createElement(import_canvas.Section, { heading: "About the data" }, /* @__PURE__ */ React.createElement(import_canvas.Text, null, `Depths and elevations come from NOAA's ETOPO 2022 global relief model. The full 15 arc-second model was averaged to 2 arc-minutes, so each reading is the average over a cell about 3.7 km across (smaller toward the poles). Narrow trenches are smoothed by that averaging: the Challenger Deep, about 10,935 m deep, reads about 10,476 m here. Land, ocean and lakes are separated with Natural Earth's 1:10 million land and lake outlines. The Historic wrecks layer uses published wreck positions: RMS Titanic 41\xB043\u203232\u2033N 49\xB056\u203249\u2033W, about 3,800 m (Wikipedia, "Wreck of the Titanic"); HMHS Britannic 37\xB042\u203205\u2033N 24\xB017\u203202\u2033E, about 122 m (Wikipedia, "HMHS Britannic"); Bismarck 48\xB010\u2032N 16\xB012\u2032W, about 4,791 m (Wikipedia, "German battleship Bismarck"); USS Indianapolis about 12\xB002\u2032N 134\xB048\u2032E, about 5,500 m, an approximate published position (Shipwreck Finder; Wikipedia notes the released coordinates are for the general area); USS Arizona Memorial 21\xB021\u203254\u2033N 157\xB057\u203200\u2033W, in about 38 ft of water (Wikipedia, "USS Arizona Memorial"; National Park Service). RMS Olympic, Titanic's other sister, was scrapped at Jarrow from 1935 and is not a wreck. The Still missing layer uses MH370 search outlines and the 7th arc published by the Australian Transport Safety Bureau and redrawn at theseventharc.com, the last radar contact at 6.578\xB0N 96.341\xB0E, and the positions of Howland Island (0\xB048\u203226\u2033N 176\xB037\u203200\u2033W) and Nikumaroro (4\xB040\u203232\u2033S 174\xB031\u203204\u2033W) from Wikipedia. Search zones are areas, not confirmed crash sites. The Bermuda Triangle is drawn as the triangle between Miami (25.76\xB0N 80.19\xB0W), Bermuda (32.30\xB0N 64.78\xB0W) and San Juan, Puerto Rico (18.47\xB0N 66.11\xB0W). For lakes and the Caspian Sea the value shown is the elevation of the lake bed or surface relative to sea level, not the depth below the lake surface.`))
+      /* @__PURE__ */ React.createElement(import_canvas.Section, { heading: "About the data" }, /* @__PURE__ */ React.createElement(import_canvas.Text, null, `Depths and elevations come from NOAA's ETOPO 2022 global relief model. The full 15 arc-second model was averaged to 2 arc-minutes, so each reading is the average over a cell about 3.7 km across (smaller toward the poles). Narrow trenches are smoothed by that averaging: the Challenger Deep, about 10,935 m deep, reads about 10,476 m here. Land, ocean and lakes are separated with Natural Earth's 1:10 million land and lake outlines. The Historic wrecks layer uses published wreck positions: RMS Titanic 41\xB043\u203232\u2033N 49\xB056\u203249\u2033W, about 3,800 m (Wikipedia, "Wreck of the Titanic"); HMHS Britannic 37\xB042\u203205\u2033N 24\xB017\u203202\u2033E, about 122 m (Wikipedia, "HMHS Britannic"); Bismarck 48\xB010\u2032N 16\xB012\u2032W, about 4,791 m (Wikipedia, "German battleship Bismarck"); USS Indianapolis about 12\xB002\u2032N 134\xB048\u2032E, about 5,500 m, an approximate published position (Shipwreck Finder; Wikipedia notes the released coordinates are for the general area); USS Arizona Memorial 21\xB021\u203254\u2033N 157\xB057\u203200\u2033W, in about 38 ft of water (Wikipedia, "USS Arizona Memorial"; National Park Service). RMS Olympic, Titanic's other sister, was scrapped at Jarrow from 1935 and is not a wreck. The Still missing layer uses MH370 search outlines and the 7th arc published by the Australian Transport Safety Bureau and redrawn at theseventharc.com, the last radar contact at 6.578\xB0N 96.341\xB0E, and the positions of Howland Island (0\xB048\u203226\u2033N 176\xB037\u203200\u2033W) and Nikumaroro (4\xB040\u203232\u2033S 174\xB031\u203204\u2033W) from Wikipedia. Search zones are areas, not confirmed crash sites. The Bermuda Triangle is drawn as the triangle between Miami (25.76\xB0N 80.19\xB0W), Bermuda (32.30\xB0N 64.78\xB0W) and San Juan, Puerto Rico (18.47\xB0N 66.11\xB0W). For lakes and the Caspian Sea the value shown is the elevation of the lake bed or surface relative to sea level, not the depth below the lake surface. When a wreck is selected, the main readout shows the published depth of that wreck.`), /* @__PURE__ */ React.createElement(import_canvas.Text, null, "SS Edmund Fitzgerald: 46\xB059.9\u2032N 85\xB006.6\u2032W, 530 ft (162 m) below the surface of Lake Superior, according to the ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://apps.dtic.mil/sti/html/tr/ADA049806/index.html", target: "_blank", rel: "noreferrer" }, "U.S. Coast Guard 1977 marine casualty report"), " (", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://us-data.org/mi/glm/report/uscg/edmund-fitzgerald-1977/uscg-report-pp48.txt", target: "_blank", rel: "noreferrer" }, "wreck position text"), "). The ship sank on 10 November 1975 with all 29 crew (", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://www.ntsb.gov/investigations/Pages/DCA76AM001.aspx", target: "_blank", rel: "noreferrer" }, "NTSB"), ")."), /* @__PURE__ */ React.createElement(import_canvas.Text, null, "Amelia Earhart's last reported location: the last message at 08:43 on 2 July 1937 is recorded in the ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://www.archives.gov/college-park/highlights/earhart-log", target: "_blank", rel: "noreferrer" }, "USCGC Itasca radio log, U.S. National Archives"), "; its wording and the 157\xB0/337\xB0 line through Howland Island are described in ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://tighar.org/Projects/Earhart/Archives/Forum/FAQs/navigation.html", target: "_blank", rel: "noreferrer" }, "TIGHAR's navigation FAQ"), ". The marker is an estimate at Howland Island."))
     );
   }
   window.DepthApp = App;
