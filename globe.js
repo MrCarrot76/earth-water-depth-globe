@@ -1,0 +1,1062 @@
+(() => {
+  // page2.tsx
+  var {
+    Page,
+    Section,
+    Text,
+    Button,
+    Toggle,
+    Image,
+    useState,
+    useEffect,
+    useRef,
+    useMemo,
+    useGrokTheme
+  } = globalThis.Kit;
+  var GW = 10800;
+  var GH = 5400;
+  var GCELL = 1 / 30;
+  var TW = 2700;
+  var TH = 1350;
+  var TILE_KEYS = [];
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) TILE_KEYS.push("depth-tile-" + j + i);
+  var DW = 5400;
+  var DH = 2700;
+  var FT = 3.280839895;
+  var RAD = Math.PI / 180;
+  function fmtInt(n) {
+    const s = Math.round(Math.abs(n)).toString();
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function fmtLL(lat, lon) {
+    return Math.abs(lat).toFixed(3) + "\xB0" + (lat >= 0 ? "N" : "S") + ", " + Math.abs(lon).toFixed(3) + "\xB0" + (lon >= 0 ? "E" : "W");
+  }
+  function clampN(v, a, b) {
+    return v < a ? a : v > b ? b : v;
+  }
+  function isClean(img) {
+    try {
+      const c = document.createElement("canvas");
+      c.width = 1;
+      c.height = 1;
+      const x = c.getContext("2d");
+      if (!x) return false;
+      x.drawImage(img, 0, 0, 1, 1);
+      x.getImageData(0, 0, 1, 1);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+  function loadSrc(src, cors) {
+    return new Promise((resolve) => {
+      const im = new window.Image();
+      if (cors) im.crossOrigin = "anonymous";
+      im.onload = () => resolve(im);
+      im.onerror = () => resolve(null);
+      im.src = src;
+    });
+  }
+  async function findClean(host, w) {
+    if (!host) return "wait";
+    const imgs = host.querySelectorAll("img");
+    let img = null;
+    for (let i = 0; i < imgs.length; i++) {
+      const m = imgs[i];
+      if (m.complete && m.naturalWidth === w) img = m;
+    }
+    if (!img) {
+      const all = host.querySelectorAll("*");
+      for (let i = 0; i < all.length && !img; i++) {
+        const bg = window.getComputedStyle(all[i]).backgroundImage;
+        const m = bg && bg.match(/url\(["']?([^"')]+)["']?\)/);
+        if (m) {
+          const im = await loadSrc(m[1], false);
+          if (im && im.naturalWidth === w) img = im;
+        }
+      }
+    }
+    if (!img) return "wait";
+    if (isClean(img)) return img;
+    const im2 = await loadSrc(img.src, true);
+    return im2 && isClean(im2) ? im2 : null;
+  }
+  function readRGBA(img) {
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    const x = c.getContext("2d", { willReadFrequently: true });
+    if (!x) return null;
+    x.drawImage(img, 0, 0);
+    try {
+      return x.getImageData(0, 0, c.width, c.height).data;
+    } catch (err) {
+      return null;
+    }
+  }
+  function cellAt(g, x, y) {
+    x = (x % GW + GW) % GW;
+    y = clampN(y, 0, GH - 1);
+    return g.elev[y * GW + x];
+  }
+  function classAt(g, lat, lon) {
+    const x = Math.floor((lon + 180) / GCELL), y = Math.floor((90 - lat) / GCELL);
+    return g.cls[clampN(y, 0, GH - 1) * GW + (x % GW + GW) % GW];
+  }
+  function elevAt(g, lat, lon) {
+    const fx = (lon + 180) / GCELL - 0.5, fy = (90 - lat) / GCELL - 0.5;
+    const x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
+    const a = cellAt(g, x0, y0), b = cellAt(g, x0 + 1, y0), c = cellAt(g, x0, y0 + 1), d = cellAt(g, x0 + 1, y0 + 1);
+    return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty;
+  }
+  function distKm(lat1, lon1, lat2, lon2) {
+    const p1 = lat1 * RAD, p2 = lat2 * RAD, dl = (lon2 - lon1) * RAD, dp = p2 - p1;
+    const h = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  var FEATURES = [
+    ["Challenger Deep, Mariana Trench", 11.373, 142.592, 160, 10935],
+    ["Mariana Trench", 15, 147.5, 900, 0],
+    ["Horizon Deep, Tonga Trench", -23.26, -174.73, 160, 10800],
+    ["Tonga Trench", -20, -173.3, 700, 0],
+    ["Kermadec Trench", -31.9, -177.3, 600, 0],
+    ["Philippine Trench (Galathea Deep)", 10.3, 126.7, 500, 0],
+    ["Kuril\u2013Kamchatka Trench", 46, 153, 900, 0],
+    ["Japan Trench", 38, 144.2, 500, 0],
+    ["Izu\u2013Bonin Trench", 29, 142.8, 500, 0],
+    ["Puerto Rico Trench (Milwaukee Deep)", 19.75, -66.5, 350, 8400],
+    ["Java (Sunda) Trench", -10.3, 110.5, 900, 0],
+    ["Peru\u2013Chile Trench", -23.3, -71.3, 1200, 0],
+    ["Aleutian Trench", 51, -175, 1200, 0],
+    ["South Sandwich Trench (Meteor Deep)", -55.4, -26.2, 500, 0],
+    ["Middle America Trench", 14, -94, 900, 0],
+    ["Romanche Trench", -0.2, -18.5, 250, 0],
+    ["Mid-Atlantic Ridge", 25, -45, 700, 0],
+    ["Mid-Atlantic Ridge", 0, -25, 700, 0],
+    ["Mid-Atlantic Ridge", 0, -18, 500, 0],
+    ["Mid-Atlantic Ridge", -20, -12, 700, 0],
+    ["Mid-Atlantic Ridge", 55, -34.5, 600, 0],
+    ["East Pacific Rise", -15, -112.5, 900, 0],
+    ["Hawaiian Islands", 20.5, -157, 500, 0],
+    ["Emperor Seamounts", 40, 170.5, 700, 0],
+    ["Dogger Bank, North Sea", 54.75, 2.3, 150, 0],
+    ["Grand Banks", 45, -51, 350, 0],
+    ["Great Barrier Reef", -18, 147.5, 600, 0]
+  ];
+  var SEAS = [
+    ["Caspian Sea", 36.5, 47.2, 46.6, 54.8],
+    ["Black Sea", 40.8, 47.4, 27.3, 41.9],
+    ["Sea of Azov", 45.2, 47.3, 34.8, 39.4],
+    ["Sea of Marmara", 40.3, 41.1, 26.6, 30],
+    ["Red Sea", 12.4, 28.2, 32.3, 43.6],
+    ["Persian Gulf", 23.8, 30.5, 47.7, 56.6],
+    ["Gulf of Oman", 22, 26.6, 56.4, 61.8],
+    ["Adriatic Sea", 39.7, 45.9, 12.1, 20.1],
+    ["Aegean Sea", 35, 41, 22.8, 27.6],
+    ["Baltic Sea", 53.3, 66, 9.3, 30.3],
+    ["North Sea", 51, 61, -3.5, 9],
+    ["English Channel", 48.6, 51.2, -5.8, 1.6],
+    ["Irish Sea", 51.6, 55.1, -6.4, -2.9],
+    ["Mediterranean Sea", 30.1, 45.9, -5.7, 36.3],
+    ["Gulf of Mexico", 18, 30.7, -97.9, -80.5],
+    ["Caribbean Sea", 8.8, 22, -88.8, -60],
+    ["Hudson Bay", 51, 64, -95, -77],
+    ["Gulf of California", 22.8, 31.9, -115, -108],
+    ["Bering Sea", 51.5, 66, 162, 180],
+    ["Bering Sea", 51.5, 66, -180, -157],
+    ["Sea of Okhotsk", 44, 62.5, 135, 157],
+    ["Sea of Japan", 34.5, 51.8, 127.3, 142.2],
+    ["Yellow Sea", 31.7, 39.9, 119.2, 126.6],
+    ["East China Sea", 24.5, 33.2, 120, 129.5],
+    ["South China Sea", 3, 23.5, 105.5, 121],
+    ["Gulf of Thailand", 6, 13.5, 99.3, 104.9],
+    ["Sulu Sea", 5, 12, 117, 123],
+    ["Celebes Sea", 0, 7.5, 118, 126],
+    ["Java Sea", -7, -3, 106, 116],
+    ["Banda Sea", -8, -3, 124, 131],
+    ["Arafura Sea", -11, -6, 132, 141],
+    ["Coral Sea", -25, -10, 146, 160],
+    ["Tasman Sea", -45, -30, 150, 170],
+    ["Bay of Bengal", 5, 22.3, 80, 95],
+    ["Arabian Sea", 5, 25.3, 56, 77.5],
+    ["Andaman Sea", 5, 16.5, 92, 98.8],
+    ["Gulf of Alaska", 52, 60.5, -155, -132],
+    ["Labrador Sea", 52, 66, -64, -44],
+    ["Norwegian Sea", 62, 75, -10, 16],
+    ["Greenland Sea", 68, 80, -22, 10],
+    ["Barents Sea", 68, 81, 16, 60],
+    ["Mozambique Channel", -26, -11, 35, 47],
+    ["Scotia Sea", -62, -53, -60, -25],
+    ["Weddell Sea", -78, -62, -60, -20],
+    ["Ross Sea", -78.5, -70, 160, 180],
+    ["Ross Sea", -78.5, -70, -180, -155]
+  ];
+  function inBox(b, lat, lon) {
+    return lat >= b[1] && lat <= b[2] && lon >= b[3] && lon <= b[4];
+  }
+  function oceanName(lat, lon) {
+    for (const s of SEAS) if (inBox(s, lat, lon)) return s[0];
+    if (lat >= 66.5) return "Arctic Ocean";
+    if (lat <= -60) return "Southern Ocean";
+    if (lon >= 20 && lon <= 147 && lat <= 30 && !(lon < 147 && lat > 0 && lon > 100)) return "Indian Ocean";
+    if (lon >= 20 && lon < 100 && lat < 30) return "Indian Ocean";
+    if (lon >= -70 && lon <= 20) return "Atlantic Ocean";
+    return "Pacific Ocean";
+  }
+  function nearestFeature(lat, lon) {
+    let best = null;
+    for (const f of FEATURES) {
+      const d = distKm(lat, lon, f[1], f[2]);
+      if (d <= f[3] && (!best || d / f[3] < best.km)) best = { name: f[0], km: d / f[3], pub: f[4] };
+    }
+    return best ? { name: best.name, km: 0, pub: best.pub } : null;
+  }
+  function readPoint(g, lat, lon) {
+    const elev = elevAt(g, lat, lon);
+    const cls = classAt(g, lat, lon);
+    let place = "";
+    let pub = 0;
+    if (cls === 0) {
+      const f = nearestFeature(lat, lon);
+      const sea = oceanName(lat, lon);
+      if (f) {
+        place = f.name + (sea && !f.name.includes(sea) ? " \xB7 " + sea : "");
+        pub = f.pub;
+      } else place = sea;
+    } else if (cls === 2) {
+      const sea = oceanName(lat, lon);
+      place = sea === "Caspian Sea" ? "Caspian Sea (inland sea)" : "Lake or inland water";
+    }
+    return { lat, lon, elev, cls, place, pub };
+  }
+  var OCEAN_STOPS = [
+    [0, [176, 226, 245]],
+    [200, [110, 190, 232]],
+    [1e3, [56, 146, 208]],
+    [2e3, [30, 106, 176]],
+    [3e3, [20, 76, 146]],
+    [4e3, [14, 54, 116]],
+    [5e3, [10, 38, 90]],
+    [6e3, [7, 26, 66]],
+    [8e3, [4, 15, 42]],
+    [11e3, [2, 6, 20]]
+  ];
+  var LAND_STOPS = [
+    [-450, [150, 156, 132]],
+    [0, [176, 184, 150]],
+    [300, [190, 192, 156]],
+    [1e3, [196, 184, 150]],
+    [2e3, [184, 164, 134]],
+    [3500, [166, 146, 124]],
+    [5e3, [196, 190, 184]],
+    [6500, [236, 236, 236]],
+    [9e3, [255, 255, 255]]
+  ];
+  function ramp(stops, v) {
+    if (v <= stops[0][0]) return stops[0][1];
+    for (let i = 1; i < stops.length; i++) {
+      if (v <= stops[i][0]) {
+        const t = (v - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]);
+        const a = stops[i - 1][1], b = stops[i][1];
+        return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+      }
+    }
+    return stops[stops.length - 1][1];
+  }
+  function buildDisplay(g, exag) {
+    const out = new Uint8Array(DW * DH * 4);
+    const E = g.elev, C = g.cls;
+    const shadeK = exag ? 2.6 : 1;
+    for (let y = 0; y < DH; y++) {
+      const lat = 90 - (y + 0.5) * (180 / DH);
+      const cosl = Math.max(0.08, Math.cos(lat * RAD));
+      const y0 = y * 2, y1 = y * 2 + 1;
+      const yu = Math.max(0, y0 - 2), yd = Math.min(GH - 1, y1 + 2);
+      for (let x = 0; x < DW; x++) {
+        const x0 = x * 2, x1 = x * 2 + 1;
+        const i00 = y0 * GW + x0, i01 = y0 * GW + x1, i10 = y1 * GW + x0, i11 = y1 * GW + x1;
+        const e = (E[i00] + E[i01] + E[i10] + E[i11]) / 4;
+        let c0 = 0, c1 = 0, c2 = 0;
+        const cs = [C[i00], C[i01], C[i10], C[i11]];
+        for (let k2 = 0; k2 < 4; k2++) {
+          if (cs[k2] === 0) c0++;
+          else if (cs[k2] === 1) c1++;
+          else c2++;
+        }
+        const cls = c1 >= c0 && c1 >= c2 ? 1 : c2 > c0 ? 2 : 0;
+        let col;
+        if (cls === 1) col = ramp(LAND_STOPS, e);
+        else if (cls === 2) {
+          const b = ramp(OCEAN_STOPS, Math.max(0, -e) * 0.6);
+          col = [b[0] * 0.55 + 120 * 0.45, b[1] * 0.55 + 170 * 0.45, b[2] * 0.55 + 185 * 0.45];
+        } else col = ramp(OCEAN_STOPS, Math.max(0, -e));
+        const xl = (x0 - 2 + GW) % GW, xr = (x1 + 2) % GW;
+        const hl = (E[y0 * GW + xl] + E[y1 * GW + xl]) / 2, hr = (E[y0 * GW + xr] + E[y1 * GW + xr]) / 2;
+        const hu = (E[yu * GW + x0] + E[yu * GW + x1]) / 2, hd = (E[yd * GW + x0] + E[yd * GW + x1]) / 2;
+        const cellM = 3700 * 2;
+        const dzdx = (hr - hl) / (2 * cellM * cosl), dzdy = (hu - hd) / (2 * cellM);
+        const k = (cls === 1 ? 1.4 : 2.2) * shadeK;
+        const nx = -dzdx * k, ny = -dzdy * k;
+        const nl = Math.sqrt(nx * nx + ny * ny + 1);
+        const lx = -0.5, ly = 0.5, lz = 0.7071;
+        const lam = (nx * lx + ny * ly + lz) / nl;
+        let s = 1 + (lam - 0.7071) * (exag ? 1.5 : 1.1);
+        s = clampN(s, exag ? 0.35 : 0.55, exag ? 1.6 : 1.35);
+        const o = (y * DW + x) * 4;
+        out[o] = clampN(col[0] * s, 0, 255);
+        out[o + 1] = clampN(col[1] * s, 0, 255);
+        out[o + 2] = clampN(col[2] * s, 0, 255);
+        out[o + 3] = 255;
+      }
+    }
+    return out;
+  }
+  function buildHeight(g) {
+    const out = new Uint8Array(DW * DH * 4);
+    const E = g.elev;
+    for (let y = 0; y < DH; y++) for (let x = 0; x < DW; x++) {
+      const e = (E[y * 2 * GW + x * 2] + E[y * 2 * GW + x * 2 + 1] + E[(y * 2 + 1) * GW + x * 2] + E[(y * 2 + 1) * GW + x * 2 + 1]) / 4;
+      const v = Math.round(clampN((e + 11e3) / 2e4, 0, 1) * 255);
+      const o = (y * DW + x) * 4;
+      out[o] = v;
+      out[o + 1] = v;
+      out[o + 2] = v;
+      out[o + 3] = 255;
+    }
+    return out;
+  }
+  var SPOTS = [
+    { name: "Challenger Deep", lat: 11.383, lon: 142.583, alt: 1.9 },
+    { name: "Puerto Rico Trench", lat: 19.75, lon: -66.483, alt: 1.9 },
+    { name: "Tonga Trench", lat: -23.217, lon: -174.717, alt: 1.9 },
+    { name: "Java Trench", lat: -11.117, lon: 114.95, alt: 1.9 },
+    { name: "Mid-Atlantic Ridge", lat: 0, lon: -25, alt: 2.2 },
+    { name: "Dogger Bank (shallow shelf)", lat: 54.75, lon: 2, alt: 1.9 }
+  ];
+  function Globe(props) {
+    const theme = useGrokTheme();
+    const wrapRef = useRef(null);
+    const mountRef = useRef(null);
+    const flatRef = useRef(null);
+    const markerRef = useRef(null);
+    const tipRef = useRef(null);
+    const [size, setSize] = useState({ w: 800, h: 560 });
+    const [mode, setMode] = useState("init");
+    const [tip, setTip] = useState("");
+    const V = useRef({ lon0: -150, lat0: 15, dist: 3, vx: 0, vy: 0, drag: false, moved: 0, anim: null });
+    const P = useRef(props);
+    P.current = props;
+    const S = useRef(null);
+    const disp = useRef(null);
+    const ptrs = useRef(/* @__PURE__ */ new Map());
+    const pinch = useRef(0);
+    const last = useRef({ x: 0, y: 0, t: 0 });
+    const dirty = useRef(true);
+    const hoverPos = useRef(null);
+    useEffect(() => {
+      const el = wrapRef.current;
+      if (!el) return;
+      const fit = () => {
+        const w = el.clientWidth;
+        setSize({ w, h: Math.round(clampN(w * 0.62, 360, 720)) });
+        dirty.current = true;
+      };
+      fit();
+      const ro = new ResizeObserver(fit);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }, []);
+    useEffect(() => {
+      const p = props.pick;
+      if (!p || p.key === 0 || !p.fly) return;
+      const spot = SPOTS.find((s) => s.lat === p.lat && s.lon === p.lon);
+      V.current.anim = { lon: p.lon, lat: p.lat, dist: spot ? spot.alt : 2 };
+      V.current.vx = 0;
+      V.current.vy = 0;
+      dirty.current = true;
+    }, [props.pick]);
+    useEffect(() => {
+      dirty.current = true;
+      if (S.current && S.current.setExag) S.current.setExag(props.exag);
+      if (flatRef.current) drawFlat();
+    }, [props.exag]);
+    useEffect(() => {
+      if (!props.grid || disp.current) return;
+      const g = props.grid;
+      const t = setTimeout(() => {
+        disp.current = { normal: buildDisplay(g, false), exag: buildDisplay(g, true), height: buildHeight(g) };
+        if (S.current && S.current.upload) S.current.upload();
+        drawFlat();
+        dirty.current = true;
+      }, 20);
+      return () => clearTimeout(t);
+    }, [props.grid]);
+    useEffect(() => {
+      let cancelled = false, raf = 0;
+      const mount = mountRef.current;
+      if (!mount) return;
+      const canvas = document.createElement("canvas");
+      const opts = { antialias: true, alpha: true, premultipliedAlpha: true };
+      const gl = canvas.getContext("webgl2", opts) || canvas.getContext("webgl", opts);
+      if (!gl) {
+        setMode("2d");
+        return;
+      }
+      canvas.style.display = "block";
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
+      canvas.style.touchAction = "none";
+      mount.appendChild(canvas);
+      const compile = (type, src) => {
+        const sh = gl.createShader(type);
+        if (!sh) return null;
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          console.warn("shader", gl.getShaderInfoLog(sh));
+          return null;
+        }
+        return sh;
+      };
+      const program = (vs, fs) => {
+        const v = compile(gl.VERTEX_SHADER, vs), fr = compile(gl.FRAGMENT_SHADER, fs);
+        if (!v || !fr) return null;
+        const p = gl.createProgram();
+        if (!p) return null;
+        gl.attachShader(p, v);
+        gl.attachShader(p, fr);
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+          console.warn("link", gl.getProgramInfoLog(p));
+          return null;
+        }
+        return p;
+      };
+      const globeProg = program([
+        "attribute vec3 aPos; attribute vec2 aUv;",
+        "uniform mat4 uMVP; uniform sampler2D uHeight; uniform float uDisp;",
+        "varying vec2 vUv;",
+        "void main() {",
+        "  vUv = aUv;",
+        "  float h = texture2D(uHeight, aUv).r;",
+        "  float e = (h * 20000.0 - 11000.0) / 6371000.0;",
+        "  vec3 p = aPos * (1.0 + e * uDisp);",
+        "  gl_Position = uMVP * vec4(p, 1.0);",
+        "}"
+      ].join("\n"), [
+        "precision highp float;",
+        "uniform sampler2D uMap;",
+        "varying vec2 vUv;",
+        "void main() { gl_FragColor = vec4(texture2D(uMap, vUv).rgb, 1.0); }"
+      ].join("\n"));
+      const atmProg = program([
+        "attribute vec3 aPos;",
+        "uniform mat4 uMVP; uniform mat4 uMV;",
+        "varying vec3 vN; varying vec3 vP;",
+        "void main() { vN = mat3(uMV[0].xyz, uMV[1].xyz, uMV[2].xyz) * aPos; vec4 mv = uMV * vec4(aPos, 1.0); vP = mv.xyz; gl_Position = uMVP * vec4(aPos, 1.0); }"
+      ].join("\n"), [
+        "precision highp float;",
+        "varying vec3 vN; varying vec3 vP;",
+        "void main() { float f = pow(1.0 - abs(dot(normalize(vN), normalize(-vP))), 3.0); float a = f * 0.55; gl_FragColor = vec4(vec3(0.35, 0.62, 0.95) * a, a); }"
+      ].join("\n"));
+      if (!globeProg || !atmProg) {
+        setMode("2d");
+        if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+        return;
+      }
+      const sphere = (radius, nx, ny) => {
+        const pos = [], uv = [], idx = [];
+        for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+          const u = i / nx, v = j / ny;
+          const lat = (90 - v * 180) * RAD, lon = (-180 + u * 360) * RAD;
+          pos.push(radius * Math.cos(lat) * Math.sin(lon), radius * Math.sin(lat), radius * Math.cos(lat) * Math.cos(lon));
+          uv.push(u, v);
+        }
+        for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+          const p0 = j * (nx + 1) + i, p1 = p0 + 1, p2 = p0 + nx + 1, p3 = p2 + 1;
+          idx.push(p0, p2, p1, p1, p2, p3);
+        }
+        const pb = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, pb);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
+        const ub = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, ub);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uv), gl.STATIC_DRAW);
+        const ib = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+        return { pb, ub, ib, n: idx.length };
+      };
+      const ext32 = gl.getExtension("OES_element_index_uint");
+      void ext32;
+      const globeMesh = sphere(1, 384, 192);
+      const atmMesh = sphere(1.035, 96, 48);
+      const mkTex = (data, w, h) => {
+        const t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 0);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        const pot = (w & w - 1) === 0 && (h & h - 1) === 0;
+        if (pot) {
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        return t;
+      };
+      let mapTex = mkTex(new Uint8Array([10, 30, 60, 255]), 1, 1);
+      let heightTex = mkTex(new Uint8Array([Math.round(11e3 / 2e4 * 255), 0, 0, 255]), 1, 1);
+      let dispAmt = 0;
+      const upload = () => {
+        const d = disp.current;
+        if (!d) return;
+        if (mapTex) gl.deleteTexture(mapTex);
+        if (heightTex) gl.deleteTexture(heightTex);
+        mapTex = mkTex(P.current.exag ? d.exag : d.normal, DW, DH);
+        heightTex = mkTex(d.height, DW, DH);
+        dispAmt = P.current.exag ? 45 : 0;
+        dirty.current = true;
+      };
+      const setExag = (on) => {
+        const d = disp.current;
+        if (!d) return;
+        if (mapTex) gl.deleteTexture(mapTex);
+        mapTex = mkTex(on ? d.exag : d.normal, DW, DH);
+        dispAmt = on ? 45 : 0;
+        dirty.current = true;
+      };
+      const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const norm = (a) => {
+        const l = Math.hypot(a[0], a[1], a[2]) || 1;
+        return [a[0] / l, a[1] / l, a[2] / l];
+      };
+      const mul = (a, b) => {
+        const o = new Array(16).fill(0);
+        for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+          let s = 0;
+          for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+          o[c * 4 + r] = s;
+        }
+        return o;
+      };
+      const perspective = (fovy, aspect, near, far) => {
+        const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+        return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0];
+      };
+      const lookAt = (eye, target, up) => {
+        const z = norm(sub(eye, target)), x = norm(cross(up, z)), y = cross(z, x);
+        return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1];
+      };
+      const camState = { eye: [0, 0, 3], right: [1, 0, 0], up: [0, 1, 0], fwd: [0, 0, -1], aspect: 1, tanHalf: Math.tan(19 * RAD), mvp: new Array(16).fill(0) };
+      S.current = {
+        upload,
+        setExag,
+        canvas,
+        cam: camState,
+        dispose: () => {
+          const e = gl.getExtension("WEBGL_lose_context");
+          if (e) e.loseContext();
+        }
+      };
+      if (disp.current) upload();
+      setMode("gl");
+      const drawMesh = (m, prog, withUv) => {
+        const aPos = gl.getAttribLocation(prog, "aPos");
+        gl.bindBuffer(gl.ARRAY_BUFFER, m.pb);
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+        const aUv = withUv ? gl.getAttribLocation(prog, "aUv") : -1;
+        if (aUv >= 0) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, m.ub);
+          gl.enableVertexAttribArray(aUv);
+          gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
+        }
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib);
+        gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0);
+        if (aUv >= 0) gl.disableVertexAttribArray(aUv);
+        gl.disableVertexAttribArray(aPos);
+      };
+      let prev = performance.now();
+      const loop = (now) => {
+        if (cancelled) return;
+        raf = requestAnimationFrame(loop);
+        const dt = Math.min(0.05, (now - prev) / 1e3);
+        prev = now;
+        const v = V.current;
+        if (v.anim) {
+          const dl = (v.anim.lon - v.lon0 + 540) % 360 - 180;
+          const k = 1 - Math.pow(2e-3, dt);
+          v.lon0 += dl * k;
+          v.lat0 += (v.anim.lat - v.lat0) * k;
+          v.dist += (v.anim.dist - v.dist) * k;
+          if (Math.abs(dl) < 0.05 && Math.abs(v.anim.lat - v.lat0) < 0.05 && Math.abs(v.anim.dist - v.dist) < 2e-3) {
+            v.lon0 = v.anim.lon;
+            v.lat0 = v.anim.lat;
+            v.dist = v.anim.dist;
+            v.anim = null;
+          }
+          dirty.current = true;
+        } else if (!v.drag) {
+          if (Math.abs(v.vx) > 0.01 || Math.abs(v.vy) > 0.01) {
+            v.lon0 -= v.vx * dt;
+            v.lat0 += v.vy * dt;
+            const decay = Math.pow(0.05, dt);
+            v.vx *= decay;
+            v.vy *= decay;
+            dirty.current = true;
+          } else if (P.current.spin) {
+            v.lon0 += 4 * dt;
+            dirty.current = true;
+          }
+        }
+        v.lat0 = clampN(v.lat0, -85, 85);
+        v.lon0 = (v.lon0 + 540) % 360 - 180;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = Math.round(mount.clientWidth * dpr), ch = Math.round(mount.clientHeight * dpr);
+        if (cw === 0 || ch === 0) return;
+        if (canvas.width !== cw || canvas.height !== ch) {
+          canvas.width = cw;
+          canvas.height = ch;
+          dirty.current = true;
+        }
+        if (!dirty.current) return;
+        dirty.current = false;
+        const w = mount.clientWidth, h = mount.clientHeight;
+        const la = v.lat0 * RAD, lo = v.lon0 * RAD;
+        const eye = [v.dist * Math.cos(la) * Math.sin(lo), v.dist * Math.sin(la), v.dist * Math.cos(la) * Math.cos(lo)];
+        const view = lookAt(eye, [0, 0, 0], [0, 1, 0]);
+        const proj = perspective(38 * RAD, w / h, 0.01, 50);
+        const mvp = mul(proj, view);
+        camState.eye = eye;
+        camState.fwd = norm([-eye[0], -eye[1], -eye[2]]);
+        camState.right = norm(cross(camState.fwd, [0, 1, 0]));
+        camState.up = cross(camState.right, camState.fwd);
+        camState.aspect = w / h;
+        camState.mvp = mvp;
+        gl.viewport(0, 0, cw, ch);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        gl.enable(gl.CULL_FACE);
+        gl.cullFace(gl.BACK);
+        gl.useProgram(globeProg);
+        gl.uniformMatrix4fv(gl.getUniformLocation(globeProg, "uMVP"), false, new Float32Array(mvp));
+        gl.uniform1f(gl.getUniformLocation(globeProg, "uDisp"), dispAmt);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, mapTex);
+        gl.uniform1i(gl.getUniformLocation(globeProg, "uMap"), 0);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, heightTex);
+        gl.uniform1i(gl.getUniformLocation(globeProg, "uHeight"), 1);
+        drawMesh(globeMesh, globeProg, true);
+        gl.useProgram(atmProg);
+        const amvp = mul(proj, view);
+        gl.uniformMatrix4fv(gl.getUniformLocation(atmProg, "uMVP"), false, new Float32Array(amvp));
+        gl.uniformMatrix4fv(gl.getUniformLocation(atmProg, "uMV"), false, new Float32Array(view));
+        gl.cullFace(gl.FRONT);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        drawMesh(atmMesh, atmProg, false);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+        gl.cullFace(gl.BACK);
+        const mr = markerRef.current;
+        if (mr) {
+          const pk = P.current.pick;
+          if (pk) {
+            const pla = pk.lat * RAD, plo = pk.lon * RAD;
+            const p = [1.004 * Math.cos(pla) * Math.sin(plo), 1.004 * Math.sin(pla), 1.004 * Math.cos(pla) * Math.cos(plo)];
+            const cx = mvp[0] * p[0] + mvp[4] * p[1] + mvp[8] * p[2] + mvp[12];
+            const cy = mvp[1] * p[0] + mvp[5] * p[1] + mvp[9] * p[2] + mvp[13];
+            const cw4 = mvp[3] * p[0] + mvp[7] * p[1] + mvp[11] * p[2] + mvp[15];
+            const facing = dot(norm(p), norm(eye)) > 1 / v.dist;
+            if (facing && cw4 > 0) {
+              mr.style.display = "block";
+              mr.style.left = (cx / cw4 + 1) / 2 * w + "px";
+              mr.style.top = (1 - cy / cw4) / 2 * h + "px";
+            } else mr.style.display = "none";
+          } else mr.style.display = "none";
+        }
+      };
+      raf = requestAnimationFrame(loop);
+      return () => {
+        cancelled = true;
+        cancelAnimationFrame(raf);
+        const s = S.current;
+        if (s && s.dispose) s.dispose();
+        if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+        S.current = null;
+      };
+    }, []);
+    function screenToLL(clientX, clientY) {
+      const el = wrapRef.current;
+      if (!el) return null;
+      const rect = el.getBoundingClientRect();
+      const sx = clientX - rect.left, sy = clientY - rect.top;
+      const w = rect.width, h = rect.height;
+      if (mode === "2d") {
+        return { lon: sx / w * 360 - 180, lat: 90 - sy / h * 180 };
+      }
+      const s = S.current;
+      if (!s || !s.cam) return null;
+      const c = s.cam;
+      const ndcX = sx / w * 2 - 1, ndcY = 1 - sy / h * 2;
+      const ax = ndcX * c.tanHalf * c.aspect, ay = ndcY * c.tanHalf;
+      const d0 = [c.fwd[0] + c.right[0] * ax + c.up[0] * ay, c.fwd[1] + c.right[1] * ax + c.up[1] * ay, c.fwd[2] + c.right[2] * ax + c.up[2] * ay];
+      const dl = Math.hypot(d0[0], d0[1], d0[2]);
+      const d = [d0[0] / dl, d0[1] / dl, d0[2] / dl];
+      const o = c.eye;
+      const bq = o[0] * d[0] + o[1] * d[1] + o[2] * d[2];
+      const cq = o[0] * o[0] + o[1] * o[1] + o[2] * o[2] - 1;
+      const disc = bq * bq - cq;
+      if (disc < 0) return null;
+      const t = -bq - Math.sqrt(disc);
+      if (t < 0) return null;
+      const p = [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t];
+      const pl = Math.hypot(p[0], p[1], p[2]);
+      const lat = Math.asin(clampN(p[1] / pl, -1, 1)) / RAD;
+      const lon = Math.atan2(p[0], p[2]) / RAD;
+      return { lat, lon };
+    }
+    function drawFlat() {
+      const c = flatRef.current;
+      const d = disp.current;
+      if (!c || !d) return;
+      c.width = DW;
+      c.height = DH;
+      const x = c.getContext("2d");
+      if (!x) return;
+      const img = x.createImageData(DW, DH);
+      img.data.set(P.current.exag ? d.exag : d.normal);
+      x.putImageData(img, 0, 0);
+      const pk = P.current.pick;
+      if (pk) {
+        const px = (pk.lon + 180) / 360 * DW, py = (90 - pk.lat) / 180 * DH;
+        x.strokeStyle = "#ffb020";
+        x.lineWidth = 6;
+        x.beginPath();
+        x.arc(px, py, 22, 0, Math.PI * 2);
+        x.stroke();
+      }
+    }
+    useEffect(() => {
+      if (mode === "2d") drawFlat();
+    }, [mode, props.pick, props.grid]);
+    const onDown = (e) => {
+      const el = e.currentTarget;
+      try {
+        el.setPointerCapture(e.nativeEvent.pointerId);
+      } catch (err) {
+      }
+      ptrs.current.set(e.nativeEvent.pointerId, { x: e.clientX, y: e.clientY });
+      const v = V.current;
+      v.anim = null;
+      if (ptrs.current.size === 1) {
+        v.drag = true;
+        v.moved = 0;
+        v.vx = 0;
+        v.vy = 0;
+        last.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+      }
+      if (ptrs.current.size === 2) {
+        const pts = Array.from(ptrs.current.values());
+        pinch.current = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        v.moved = 100;
+      }
+    };
+    const onMove = (e) => {
+      const v = V.current;
+      const id = e.nativeEvent.pointerId;
+      if (ptrs.current.has(id)) {
+        const prev = ptrs.current.get(id);
+        ptrs.current.set(id, { x: e.clientX, y: e.clientY });
+        if (ptrs.current.size === 2) {
+          const pts = Array.from(ptrs.current.values());
+          const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (pinch.current > 0 && d > 0) {
+            v.dist = clampN(v.dist * (pinch.current / d), 1.12, 6);
+            dirty.current = true;
+          }
+          pinch.current = d;
+          return;
+        }
+        const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+        v.moved += Math.abs(dx) + Math.abs(dy);
+        if (v.moved > 3 && mode === "gl") {
+          const k = 0.25 * (v.dist - 1) / 1.6 + 0.02;
+          v.lon0 -= dx * k;
+          v.lat0 += dy * k;
+          const now = performance.now();
+          const dt = Math.max(1, now - last.current.t) / 1e3;
+          v.vx = 0.7 * v.vx + 0.3 * (dx * k) / dt;
+          v.vy = 0.7 * v.vy + 0.3 * (dy * k) / dt;
+          last.current = { x: e.clientX, y: e.clientY, t: now };
+          dirty.current = true;
+        }
+        return;
+      }
+      if (e.nativeEvent.pointerType === "touch") return;
+      hoverPos.current = { x: e.clientX, y: e.clientY };
+      const g = P.current.grid;
+      const ll = screenToLL(e.clientX, e.clientY);
+      const tipEl = tipRef.current;
+      if (!g || !ll) {
+        setTip("");
+        return;
+      }
+      const r = readPoint(g, ll.lat, ll.lon);
+      let s = fmtLL(r.lat, r.lon) + " \xB7 ";
+      if (r.cls === 1) s += r.elev >= 0 ? "Land, " + fmtInt(r.elev) + " m above sea level" : "Land, " + fmtInt(-r.elev) + " m below sea level";
+      else if (r.cls === 2) s += "Lake / inland water, bed or surface " + fmtInt(r.elev) + " m";
+      else s += "Depth " + fmtInt(Math.max(0, -r.elev)) + " m";
+      setTip(s);
+      if (tipEl) {
+        const rect = wrapRef.current.getBoundingClientRect();
+        tipEl.style.left = Math.min(rect.width - 250, e.clientX - rect.left + 14) + "px";
+        tipEl.style.top = e.clientY - rect.top + 16 + "px";
+      }
+    };
+    const onUp = (e) => {
+      const v = V.current;
+      const wasSingle = ptrs.current.size === 1;
+      ptrs.current.delete(e.nativeEvent.pointerId);
+      if (ptrs.current.size < 2) pinch.current = 0;
+      if (ptrs.current.size === 0) {
+        v.drag = false;
+        if (performance.now() - last.current.t > 80) {
+          v.vx = 0;
+          v.vy = 0;
+        }
+        if (wasSingle && v.moved <= 4) {
+          const ll = screenToLL(e.clientX, e.clientY);
+          if (ll && P.current.grid) {
+            P.current.onPick(ll.lat, ll.lon);
+            dirty.current = true;
+          }
+        }
+      }
+    };
+    const onLeave = () => {
+      setTip("");
+    };
+    useEffect(() => {
+      const el = wrapRef.current;
+      if (!el) return;
+      const onWheel = (ev) => {
+        if (mode !== "gl") return;
+        ev.preventDefault();
+        const v = V.current;
+        v.anim = null;
+        const f = Math.exp(ev.deltaY * (ev.deltaMode === 1 ? 0.03 : 15e-4));
+        v.dist = clampN(1 + (v.dist - 1) * f, 1.12, 6);
+        dirty.current = true;
+      };
+      el.addEventListener("wheel", onWheel, { passive: false });
+      return () => el.removeEventListener("wheel", onWheel);
+    }, [mode]);
+    const zoomBy = (f) => {
+      const v = V.current;
+      v.anim = null;
+      v.dist = clampN(1 + (v.dist - 1) * f, 1.12, 6);
+      dirty.current = true;
+    };
+    const resetView = () => {
+      const v = V.current;
+      v.anim = { lon: -150, lat: 15, dist: 3 };
+      dirty.current = true;
+    };
+    const btn = { width: 34, height: 34, borderRadius: 8, border: "1px solid rgba(255,255,255,0.25)", background: "rgba(8,16,32,0.72)", color: "#fff", fontSize: 18, cursor: "pointer", fontFamily: theme.font.family, lineHeight: "30px", padding: 0 };
+    return /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        ref: wrapRef,
+        onPointerDown: onDown,
+        onPointerMove: onMove,
+        onPointerUp: onUp,
+        onPointerCancel: onUp,
+        onPointerLeave: onLeave,
+        style: { position: "relative", width: "100%", height: size.h, overflow: "hidden", borderRadius: 12, background: "radial-gradient(ellipse at center, #0b1730 0%, #050a16 70%, #02040a 100%)", cursor: V.current.drag ? "grabbing" : "grab", touchAction: "none", userSelect: "none" }
+      },
+      /* @__PURE__ */ React.createElement("div", { ref: mountRef, style: { position: "absolute", inset: 0, display: mode === "2d" ? "none" : "block" } }),
+      mode === "2d" ? /* @__PURE__ */ React.createElement("canvas", { ref: flatRef, style: { position: "absolute", inset: 0, width: "100%", height: "100%" } }) : null,
+      /* @__PURE__ */ React.createElement("div", { ref: markerRef, style: { position: "absolute", display: "none", width: 18, height: 18, marginLeft: -9, marginTop: -9, borderRadius: 9, border: "2px solid #ffb020", boxShadow: "0 0 0 2px rgba(0,0,0,0.6), 0 0 10px rgba(255,176,32,0.9)", pointerEvents: "none" } }),
+      tip ? /* @__PURE__ */ React.createElement("div", { ref: tipRef, style: { position: "absolute", pointerEvents: "none", background: "rgba(5,10,22,0.85)", color: "#fff", fontSize: 12, padding: "4px 8px", borderRadius: 6, fontFamily: theme.font.family, whiteSpace: "nowrap", maxWidth: 320, overflow: "hidden" } }, tip) : null,
+      mode === "gl" ? /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", right: 10, top: 10, display: "flex", flexDirection: "column", gap: 6 }, onPointerDown: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("button", { style: btn, "aria-label": "Zoom in", onClick: () => zoomBy(0.7) }, "+"), /* @__PURE__ */ React.createElement("button", { style: btn, "aria-label": "Zoom out", onClick: () => zoomBy(1.4) }, "\u2212"), /* @__PURE__ */ React.createElement("button", { style: { ...btn, fontSize: 11 }, "aria-label": "Reset view", onClick: resetView }, "\u27F2")) : null,
+      /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", left: 10, bottom: 8, color: "rgba(255,255,255,0.75)", fontSize: 12, fontFamily: theme.font.family, pointerEvents: "none" } }, mode === "2d" ? "Flat map view (3D not available here) \xB7 click anywhere to read the depth" : "Drag to rotate \xB7 scroll or pinch to zoom \xB7 click to read the depth")
+    );
+  }
+  function Legend() {
+    const theme = useGrokTheme();
+    const ref = useRef(null);
+    useEffect(() => {
+      const c = ref.current;
+      if (!c) return;
+      const W = 600, H = 18;
+      c.width = W;
+      c.height = H;
+      const x = c.getContext("2d");
+      if (!x) return;
+      for (let i = 0; i < W; i++) {
+        const d = i / (W - 1) * 11e3;
+        const col = ramp(OCEAN_STOPS, d);
+        x.fillStyle = "rgb(" + Math.round(col[0]) + "," + Math.round(col[1]) + "," + Math.round(col[2]) + ")";
+        x.fillRect(i, 0, 1, H);
+      }
+    }, []);
+    const ticks = [0, 1e3, 2e3, 3e3, 4e3, 5e3, 6e3, 8e3, 1e4];
+    const land = [0, 1e3, 3e3, 6e3];
+    return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start", fontFamily: theme.font.family, color: theme.text.secondary, fontSize: 12 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 420px", minWidth: 280 } }, /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 4, color: theme.text.primary } }, "Ocean depth"), /* @__PURE__ */ React.createElement("canvas", { ref, style: { width: "100%", height: 18, display: "block", borderRadius: 4 } }), /* @__PURE__ */ React.createElement("div", { style: { position: "relative", height: 32, marginTop: 2 } }, ticks.map((t) => /* @__PURE__ */ React.createElement("div", { key: t, style: { position: "absolute", left: t / 11e3 * 100 + "%", transform: t === 0 ? "none" : t >= 1e4 ? "translateX(-100%)" : "translateX(-50%)", textAlign: "center", whiteSpace: "nowrap" } }, /* @__PURE__ */ React.createElement("div", null, fmtInt(t), " m"), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.tertiary } }, fmtInt(t * FT), " ft"))))), /* @__PURE__ */ React.createElement("div", { style: { flex: "0 1 260px" } }, /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 4, color: theme.text.primary } }, "Land elevation"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", height: 18, borderRadius: 4, overflow: "hidden" } }, land.map((t) => {
+      const c = ramp(LAND_STOPS, t + 1);
+      return /* @__PURE__ */ React.createElement("div", { key: t, style: { flex: 1, background: "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")" } });
+    })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", marginTop: 2 } }, /* @__PURE__ */ React.createElement("span", null, "0 m"), /* @__PURE__ */ React.createElement("span", null, "1,000 m"), /* @__PURE__ */ React.createElement("span", null, "3,000 m"), /* @__PURE__ */ React.createElement("span", null, "6,000 m+"))));
+  }
+  function Readout(props) {
+    const theme = useGrokTheme();
+    const r = props.r;
+    const box = { border: "1px solid " + theme.border.default, borderRadius: 12, padding: "14px 16px", fontFamily: theme.font.family, minHeight: 120 };
+    if (!r) {
+      return /* @__PURE__ */ React.createElement("div", { style: box }, /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, fontWeight: 600 } }, "Click anywhere on the globe"), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.secondary, marginTop: 4 } }, props.loading ? "The depth data is still loading; clicks will work as soon as it finishes." : "The water depth at that spot, or the elevation if it is on land, will appear here."));
+    }
+    const big = { fontSize: 30, lineHeight: "36px", color: theme.text.primary, fontWeight: 600, marginTop: 2 };
+    const sub = { color: theme.text.secondary, fontSize: 14 };
+    let title = "";
+    let main = "";
+    let second = "";
+    let note = "";
+    if (r.cls === 0) {
+      const depth = Math.max(0, -r.elev);
+      title = "Water depth";
+      main = fmtInt(depth) + " m";
+      second = fmtInt(depth * FT) + " ft";
+      if (r.elev > 0) note = "This cell is mapped as sea but sits slightly above sea level in the data (tidal flats or reef).";
+      if (r.pub > 0) note = "Published depth of this deep is about " + fmtInt(r.pub) + " m. The 2\u2032 grid averages over roughly 3.7 km, so the very deepest point reads a little shallower.";
+    } else if (r.cls === 1) {
+      title = r.elev >= 0 ? "Land \xB7 elevation above sea level" : "Land \xB7 below sea level";
+      main = fmtInt(Math.abs(r.elev)) + " m";
+      second = fmtInt(Math.abs(r.elev) * FT) + " ft";
+      note = "This point is on land, so there is no water depth to report.";
+    } else {
+      title = r.place.startsWith("Caspian") ? "Caspian Sea \xB7 bed elevation relative to sea level" : "Lake or inland water \xB7 elevation relative to sea level";
+      main = (r.elev < 0 ? "\u2212" : "") + fmtInt(Math.abs(r.elev)) + " m";
+      second = (r.elev < 0 ? "\u2212" : "") + fmtInt(Math.abs(r.elev) * FT) + " ft";
+      note = "Elevation is measured from sea level, not from the water surface, so it is not the water depth here.";
+    }
+    return /* @__PURE__ */ React.createElement("div", { style: box }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 24 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 260px" } }, /* @__PURE__ */ React.createElement("div", { style: sub }, title), /* @__PURE__ */ React.createElement("div", { style: big }, main, " ", /* @__PURE__ */ React.createElement("span", { style: { fontSize: 18, color: theme.text.secondary, fontWeight: 400 } }, "\xB7 ", second)), r.place ? /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, marginTop: 6 } }, r.place) : null), /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 220px" } }, /* @__PURE__ */ React.createElement("div", { style: sub }, "Location"), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, fontSize: 18, marginTop: 2 } }, fmtLL(r.lat, r.lon)), /* @__PURE__ */ React.createElement("div", { style: { ...sub, marginTop: 4 } }, "Decimal: ", r.lat.toFixed(3), ", ", r.lon.toFixed(3)))), note ? /* @__PURE__ */ React.createElement("div", { style: { ...sub, marginTop: 8 } }, note) : null);
+  }
+  function App() {
+    const theme = useGrokTheme();
+    const hosts = useRef({});
+    const gridRef = useRef({ elev: new Int16Array(GW * GH), cls: new Uint8Array(GW * GH) });
+    const [grid, setGrid] = useState(null);
+    const [loadedN, setLoadedN] = useState(0);
+    const [failed, setFailed] = useState(false);
+    const [exag, setExag] = useState(false);
+    const [spin, setSpin] = useState(false);
+    const [pick, setPick] = useState(null);
+    const keyRef = useRef(0);
+    useEffect(() => {
+      let cancelled = false;
+      const done = /* @__PURE__ */ new Set();
+      const tries = {};
+      const tick = async () => {
+        if (cancelled) return;
+        for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+          const key = "depth-tile-" + j + i;
+          if (done.has(key)) continue;
+          const res = await findClean(hosts.current[key], TW);
+          if (res === "wait") continue;
+          if (res === null) {
+            tries[key] = (tries[key] || 0) + 1;
+            if (tries[key] > 5) setFailed(true);
+            continue;
+          }
+          const px = readRGBA(res);
+          if (!px) {
+            setFailed(true);
+            continue;
+          }
+          const g = gridRef.current;
+          for (let y = 0; y < TH; y++) {
+            const gy = j * TH + y;
+            for (let x = 0; x < TW; x++) {
+              const s = (y * TW + x) * 4;
+              const o = gy * GW + i * TW + x;
+              g.elev[o] = (px[s] << 8 | px[s + 1]) - 12e3;
+              g.cls[o] = Math.round(px[s + 2] / 100);
+            }
+          }
+          done.add(key);
+          setLoadedN(done.size);
+        }
+        if (done.size === 16) {
+          setGrid(gridRef.current);
+          return;
+        }
+        timer = setTimeout(tick, 300);
+      };
+      let timer = setTimeout(tick, 100);
+      return () => {
+        cancelled = true;
+        if (timer) clearTimeout(timer);
+      };
+    }, []);
+    const reading = useMemo(() => pick && grid ? readPoint(grid, pick.lat, pick.lon) : null, [pick, grid]);
+    const onPick = (lat, lon) => {
+      keyRef.current += 1;
+      setPick({ lat, lon, key: keyRef.current, fly: false });
+    };
+    const jump = (s) => {
+      keyRef.current += 1;
+      setPick({ lat: s.lat, lon: s.lon, key: keyRef.current, fly: true });
+    };
+    return /* @__PURE__ */ React.createElement(
+      Page,
+      {
+        title: "Earth's water depth",
+        width: "full",
+        summary: "A rotatable 3D globe coloured by ocean depth. Click anywhere to read the water depth, or the land elevation, at that spot.",
+        sources: ["NOAA National Centers for Environmental Information, ETOPO 2022 Global Relief Model (15 arc-second surface elevation), averaged here to a 2 arc-minute grid", "Natural Earth 1:10m land and lakes, used to tell ocean, land and lakes apart"]
+      },
+      /* @__PURE__ */ React.createElement(Section, null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginBottom: 10 } }, /* @__PURE__ */ React.createElement(Toggle, { label: "Exaggerated relief", value: exag, onChange: (v) => setExag(v) }), /* @__PURE__ */ React.createElement(Toggle, { label: "Auto-rotate", value: spin, onChange: (v) => setSpin(v) }), /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, failed ? "Some depth data could not be loaded." : grid ? "Depth data loaded: 2\u2032 global grid" : "Loading depth data\u2026 " + loadedN + "/16")), /* @__PURE__ */ React.createElement(Globe, { grid, exag, spin, pick, onPick }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Go to:"), SPOTS.map((s) => /* @__PURE__ */ React.createElement(Button, { key: s.name, label: s.name, variant: "quiet", onClick: () => jump(s) }))), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 12 } }, /* @__PURE__ */ React.createElement(Readout, { r: reading, loading: !grid })), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement(Legend, null)), /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", style: { position: "absolute", left: 0, top: 0, width: 2, height: 2, overflow: "hidden", opacity: 0.01, pointerEvents: "none" } }, /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-00"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-00.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-01"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-01.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-02"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-02.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-03"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-03.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-10"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-10.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-11"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-11.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-12"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-12.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-13"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-13.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-20"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-20.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-21"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-21.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-22"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-22.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-23"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-23.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-30"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-30.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-31"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-31.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-32"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-32.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+        hosts.current["depth-tile-33"] = el;
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-33.webp", alt: "Ocean depth data tile" })))),
+      /* @__PURE__ */ React.createElement(Section, { heading: "About the data" }, /* @__PURE__ */ React.createElement(Text, null, "Depths and elevations come from NOAA's ETOPO 2022 global relief model. The full 15 arc-second model was averaged to 2 arc-minutes, so each reading is the average over a cell about 3.7 km across (smaller toward the poles). Narrow trenches are smoothed by that averaging: the Challenger Deep, about 10,935 m deep, reads about 10,476 m here. Land, ocean and lakes are separated with Natural Earth's 1:10 million land and lake outlines. For lakes and the Caspian Sea the value shown is the elevation of the lake bed or surface relative to sea level, not the depth below the lake surface."))
+    );
+  }
+  window.DepthApp = App;
+})();

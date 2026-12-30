@@ -1,0 +1,29 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #eef3fb;
+  background: radial-gradient(ellipse at 50% -10%, #12213f 0%, #070d1c 45%, #03060d 100%) fixed;
+  min-height: 100vh;
+}
+.page { max-width: 1320px; margin: 0 auto; padding: 28px 20px 48px; }
+.page-head h1 { font-size: 32px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+.summary { margin: 0 0 8px; color: #aebbd0; font-size: 16px; }
+.section { margin-top: 18px; }
+.section h2, .sources h2 { font-size: 20px; margin: 22px 0 8px; }
+.text { color: #c5d0e2; line-height: 1.55; margin: 0; }
+.toggle { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; color: #dbe4f2; font: inherit; font-size: 14px; cursor: pointer; padding: 4px 2px; }
+.toggle .track { width: 36px; height: 20px; border-radius: 999px; background: #2a3750; position: relative; transition: background 150ms; display: inline-block; }
+.toggle .knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #f4f7fb; transition: transform 150ms; }
+.toggle.on .track { background: #3d8bfd; }
+.toggle.on .knob { transform: translateX(16px); }
+.toggle:focus-visible, .btn:focus-visible { outline: 2px solid #7fb2ff; outline-offset: 2px; }
+.btn { font: inherit; font-size: 14px; color: #dbe4f2; background: rgba(40, 60, 100, 0.35); border: 1px solid rgba(150,180,230,0.25); border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: background 150ms; }
+.btn:hover { background: rgba(70, 100, 160, 0.45); }
+.sources { margin-top: 28px; border-top: 1px solid rgba(150,180,230,0.18); padding-top: 6px; color: #aebbd0; font-size: 14px; }
+.sources ul { margin: 0; padding-left: 20px; line-height: 1.6; }
+@media (max-width: 600px) {
+  .page { padding: 18px 12px 36px; }
+  .page-head h1 { font-size: 26px; }
+}
