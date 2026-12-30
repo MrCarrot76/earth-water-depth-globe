@@ -1,18 +1,13 @@
 (() => {
-  // page2.tsx
-  var {
-    Page,
-    Section,
-    Text,
-    Button,
-    Toggle,
-    Image,
-    useState,
-    useEffect,
-    useRef,
-    useMemo,
-    useGrokTheme
-  } = globalThis.Kit;
+  var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
+    get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
+  }) : x)(function(x) {
+    if (typeof require !== "undefined") return require.apply(this, arguments);
+    throw Error('Dynamic require of "' + x + '" is not supported');
+  });
+
+  // ../../tmp/site_hist.tsx
+  var import_canvas = globalThis.Kit;
   var GW = 10800;
   var GH = 5400;
   var GCELL = 1 / 30;
@@ -201,6 +196,7 @@
     if (lon >= 20 && lon <= 147 && lat <= 30 && !(lon < 147 && lat > 0 && lon > 100)) return "Indian Ocean";
     if (lon >= 20 && lon < 100 && lat < 30) return "Indian Ocean";
     if (lon >= -70 && lon <= 20) return "Atlantic Ocean";
+    if (lon >= -82 && lon < -70 && lat >= 8 && lat <= 36) return "Atlantic Ocean";
     return "Pacific Ocean";
   }
   function nearestFeature(lat, lon) {
@@ -333,27 +329,242 @@
     { name: "Mid-Atlantic Ridge", lat: 0, lon: -25, alt: 2.2 },
     { name: "Dogger Bank (shallow shelf)", lat: 54.75, lon: 2, alt: 1.9 }
   ];
+  var WRECKS = [
+    {
+      id: "titanic",
+      name: "RMS Titanic",
+      short: "Titanic",
+      lat: 41.72556,
+      lon: -49.94694,
+      date: "Sank 15 April 1912",
+      story: "The White Star liner struck an iceberg on her maiden voyage and sank in the North Atlantic with about 1,500 lives lost; Robert Ballard found the wreck in 1985.",
+      depth: "about 3,800 m (12,500 ft)",
+      note: "Coordinates mark the centre of the boiler field between the bow and stern sections.",
+      dist: 1.7
+    },
+    {
+      id: "britannic",
+      name: "HMHS Britannic (Titanic's sister ship)",
+      short: "Britannic",
+      lat: 37.70139,
+      lon: 24.28389,
+      date: "Sank 21 November 1916",
+      story: "Titanic's younger sister, serving as a hospital ship, struck a mine in the Kea Channel, Greece, and sank in under an hour; Jacques Cousteau found the wreck in 1975.",
+      depth: "about 122 m (400 ft)",
+      note: "The third sister, RMS Olympic, was never wrecked: she was retired in 1935 and scrapped at Jarrow, England, in 1935\u201337.",
+      dist: 1.5
+    },
+    {
+      id: "bismarck",
+      name: "German battleship Bismarck",
+      short: "Bismarck",
+      lat: 48.167,
+      lon: -16.2,
+      date: "Sank 27 May 1941",
+      story: "After sinking HMS Hood, Bismarck was crippled by the Royal Navy and scuttled by her crew; Robert Ballard found the wreck in 1989.",
+      depth: "about 4,791 m (15,719 ft)",
+      note: "",
+      dist: 1.7
+    },
+    {
+      id: "indianapolis",
+      name: "USS Indianapolis (CA-35)",
+      short: "Indianapolis",
+      lat: 12.0333,
+      lon: 134.8,
+      date: "Sank 30 July 1945",
+      story: "Torpedoed by a Japanese submarine in the Philippine Sea after delivering atomic-bomb components; only 317 of 1,196 crew survived. Paul Allen's team on RV Petrel found the wreck in 2017.",
+      depth: "about 5,500 m (18,000 ft)",
+      note: "Approximate published position; the exact location has not been officially released.",
+      dist: 1.7
+    },
+    {
+      id: "arizona",
+      name: "USS Arizona (BB-39)",
+      short: "Arizona",
+      lat: 21.365,
+      lon: -157.95,
+      date: "Sank 7 December 1941",
+      story: "Sunk at her mooring on Battleship Row during the attack on Pearl Harbor, with 1,177 crew lost. The wreck is a war grave and memorial.",
+      depth: "about 12 m (38 ft)",
+      note: "The harbour here is only about 12 m deep, so the grid cell mostly reflects the surrounding harbour floor.",
+      dist: 1.35
+    }
+  ];
+  var MH_ATSB = [[[-33.57, 94.46], [-32.72, 95.47], [-32.96, 95.78], [-34.84, 93.57], [-34.92, 93.6], [-35, 93.51], [-36.26, 91.79], [-36.33, 91.74], [-36.27, 91.87], [-36.34, 91.77], [-36.3, 91.85], [-36.38, 91.82], [-35.18, 93.47], [-36.33, 91.92], [-36.44, 91.88], [-35.56, 93.14], [-36.46, 91.91], [-36.47, 91.99], [-36.52, 91.98], [-36.49, 92.06], [-36.58, 91.98], [-36.6, 92.04], [-38.23, 89.56], [-39.25, 87.72], [-40.08, 86.04], [-40.05, 85.98], [-40.01, 86.01], [-40, 85.92], [-39.88, 86.12], [-39.94, 85.93], [-39.8, 86.04], [-39.82, 85.74], [-39.77, 85.8], [-39.78, 85.69], [-39.74, 85.72], [-39.74, 85.66], [-39.66, 85.64], [-39.68, 85.58], [-39.64, 85.62], [-39.52, 85.47], [-39.49, 85.52], [-39.5, 85.44], [-39.46, 85.49], [-39.5, 85.37], [-39.45, 85.46], [-39.46, 85.41], [-39.42, 85.44], [-39.43, 85.4], [-39.29, 85.26], [-39.21, 85.34], [-39.25, 85.22], [-39.18, 85.3], [-39.2, 85.19], [-39.11, 85.39], [-39.15, 85.28], [-39.06, 85.32], [-39.13, 85.12], [-38.3, 86.75], [-38.52, 86.17], [-36.92, 89.06], [-35.65, 91.01], [-35.73, 91.18], [-35.77, 91.15], [-35.8, 91.21], [-34.33, 93.24], [-34.84, 92.63], [-34.34, 93.34], [-34.42, 93.35], [-34.54, 93.21], [-34.46, 93.4], [-33.57, 94.46]]];
+  var MH_2018 = [[[-32.1, 95.48], [-32.37, 95.28], [-34.11, 93.27], [-34.37, 92.78], [-34.84, 92.18], [-34.98, 92.08], [-35.02, 91.9], [-35.2, 91.75], [-35.65, 91.08], [-35.72, 91.08], [-35.78, 91.2], [-35.24, 91.99], [-35.1, 92.11], [-35.08, 92.3], [-34.92, 92.38], [-34.71, 92.65], [-34.66, 92.79], [-34.73, 92.94], [-34.59, 93.09], [-34.47, 93.4], [-32.77, 95.42], [-32.95, 95.73], [-33.12, 95.66], [-33.52, 95.13], [-33.67, 95.04], [-33.95, 94.6], [-34.46, 94.11], [-34.57, 93.8], [-34.67, 93.84], [-34.8, 93.6], [-35.01, 93.53], [-36.23, 91.83], [-36.31, 91.73], [-36.4, 91.73], [-36.52, 91.89], [-36.34, 91.98], [-36.33, 92.08], [-36.12, 92.3], [-36.07, 92.44], [-36.01, 92.44], [-35.98, 92.57], [-35.83, 92.69], [-35.49, 93.22], [-35.41, 93.24], [-35.31, 93.46], [-35.24, 93.48], [-35.04, 93.79], [-34.96, 93.76], [-34.96, 93.84], [-34.26, 94.7], [-32.78, 96.33], [-32.1, 95.48]], [[-31.46, 96.43], [-32.08, 95.5], [-32.51, 96.35], [-31.92, 97.26], [-31.46, 96.43]], [[-28.32, 99.06], [-29.93, 97.73], [-31.23, 96.49], [-31.71, 97.1], [-30.8, 98.03], [-28.75, 99.74], [-28.32, 99.06]], [[-26.61, 100.34], [-28.27, 99.1], [-28.42, 99.25], [-28.71, 99.75], [-27.04, 101.01], [-26.61, 100.34]], [[-26.36, 100.82], [-26.35, 100.98], [-26.24, 100.99], [-26.17, 101.08], [-26.18, 101.2], [-26.28, 101.28], [-26.09, 101.48], [-25.03, 102.08], [-24.97, 102.22], [-25.01, 102.38], [-25.27, 102.4], [-25.42, 102.26], [-25.62, 102.23], [-25.87, 101.98], [-26.45, 101.67], [-26.66, 101.47], [-26.67, 101.23], [-26.43, 101.11], [-26.6, 101.04], [-26.61, 100.78], [-26.5, 100.7], [-26.36, 100.82]]];
+  var MH_ARC = [[-24.5, 102.2], [-24.7, 102.08], [-24.9, 101.96], [-25.1, 101.83], [-25.3, 101.71], [-25.5, 101.58], [-25.7, 101.45], [-25.9, 101.32], [-26.1, 101.19], [-26.3, 101.05], [-26.5, 100.91], [-26.7, 100.78], [-26.9, 100.64], [-27.1, 100.49], [-27.3, 100.35], [-27.5, 100.2], [-27.7, 100.06], [-27.9, 99.91], [-28.1, 99.75], [-28.3, 99.6], [-28.5, 99.44], [-28.7, 99.29], [-28.9, 99.12], [-29.1, 98.96], [-29.3, 98.8], [-29.5, 98.63], [-29.7, 98.46], [-29.9, 98.28], [-30.1, 98.11], [-30.3, 97.93], [-30.5, 97.75], [-30.7, 97.57], [-30.9, 97.38], [-31.1, 97.19], [-31.3, 97], [-31.5, 96.81], [-31.7, 96.61], [-31.9, 96.41], [-32.1, 96.21], [-32.3, 96], [-32.5, 95.79], [-32.7, 95.58], [-32.9, 95.36], [-33.1, 95.14], [-33.3, 94.92], [-33.5, 94.69], [-33.7, 94.46], [-33.9, 94.22], [-34.1, 93.98], [-34.3, 93.74], [-34.5, 93.49], [-34.7, 93.24], [-34.9, 92.98], [-35.1, 92.72], [-35.3, 92.45], [-35.5, 92.18], [-35.7, 91.9], [-35.9, 91.62], [-36.1, 91.33], [-36.3, 91.04], [-36.5, 90.74], [-36.7, 90.44], [-36.9, 90.12], [-37.1, 89.81], [-37.3, 89.48], [-37.5, 89.15], [-37.7, 88.81], [-37.9, 88.46], [-38.1, 88.1], [-38.3, 87.74], [-38.5, 87.36], [-38.7, 86.98], [-38.9, 86.58], [-39.1, 86.18], [-39.3, 85.76], [-39.5, 85.33], [-39.7, 84.89], [-39.9, 84.43]];
+  var ZONES = [
+    {
+      id: "mh-atsb",
+      group: "mh370",
+      name: "MH370 \xB7 underwater search area, 2014\u20132017",
+      polys: MH_ATSB,
+      circles: [],
+      line: MH_ARC,
+      lat: -36.5,
+      lon: 91,
+      dist: 2.3,
+      color: "#ff8a3d",
+      text: "Malaysia Airlines Flight 370 disappeared on 8 March 2014. Satellite data place its last contact on the '7th arc' (thin dashed line) in the southern Indian Ocean. Australia, Malaysia and China searched about 120,000 km\xB2 of seabed along the arc from 2014 to 2017 without finding the aircraft.",
+      depth: "mostly about 3,000\u20134,500 m in the globe data"
+    },
+    {
+      id: "mh-2018",
+      group: "mh370",
+      name: "MH370 \xB7 Ocean Infinity search, 2018",
+      polys: MH_2018,
+      circles: [],
+      line: [],
+      lat: -31,
+      lon: 97,
+      dist: 2.3,
+      color: "#ffd23d",
+      text: "In 2018 the private company Ocean Infinity searched further north along the 7th arc, including the area around 35.6\xB0S 92.8\xB0E that a 2017 drift study rated most likely. This search also ended without a find. A new Ocean Infinity search began in 2025.",
+      depth: "mostly about 2,300\u20134,600 m in the globe data"
+    },
+    {
+      id: "mh-radar",
+      group: "mh370",
+      name: "MH370 \xB7 last radar contact",
+      polys: [],
+      circles: [{ lat: 6.578, lon: 96.341, r: 45 }],
+      line: [],
+      lat: 6.578,
+      lon: 96.341,
+      dist: 1.8,
+      color: "#ff5fa2",
+      text: "The last military radar contact with MH370 was at 02:22 on 8 March 2014, about 10 nautical miles past waypoint MEKAR, north-west of Penang over the Andaman Sea. The circle marks the area around that last radar position, not a crash site.",
+      depth: "about 1,000 m near the last radar position"
+    },
+    {
+      id: "ae-howland",
+      group: "earhart",
+      name: "Earhart & Noonan \xB7 crashed and sank near Howland Island",
+      polys: [],
+      circles: [{ lat: 0.8072, lon: -176.6165, r: 160 }],
+      line: [],
+      lat: 0.8072,
+      lon: -176.6165,
+      dist: 2,
+      color: "#ff8a3d",
+      text: "On 2 July 1937 Amelia Earhart and navigator Fred Noonan disappeared on the leg from Lae, New Guinea, to Howland Island. The long-standing official view is that they ran out of fuel and ditched in the ocean near Howland. Howland Island itself is at the centre of the circle.",
+      depth: "ocean around Howland is mostly about 5,000\u20135,500 m deep"
+    },
+    {
+      id: "ae-niku",
+      group: "earhart",
+      name: "Earhart & Noonan \xB7 landed on Nikumaroro (Gardner Island)",
+      polys: [],
+      circles: [{ lat: -4.6756, lon: -174.5178, r: 90 }],
+      line: [],
+      lat: -4.6756,
+      lon: -174.5178,
+      dist: 2,
+      color: "#ffd23d",
+      text: "The International Group for Historic Aircraft Recovery (TIGHAR) has argued that the flight landed on the reef at Nikumaroro, then called Gardner Island, about 650 km south-east of Howland, and that the aircraft was later washed off the reef. Neither hypothesis has been confirmed.",
+      depth: "the island is surrounded by deep ocean, mostly about 4,600\u20135,900 m"
+    },
+    {
+      id: "bermuda",
+      group: "bermuda",
+      name: "Bermuda Triangle",
+      polys: [[[25.76, -80.19], [32.3, -64.78], [18.47, -66.11]]],
+      circles: [],
+      line: [],
+      lat: 25.51,
+      lon: -70.36,
+      dist: 2.2,
+      color: "#ff6b6b",
+      text: "The Bermuda Triangle is the area between Miami, Bermuda and San Juan, Puerto Rico. Flight 19, five US Navy torpedo bombers, disappeared here on 5 December 1945, and the collier USS Cyclops vanished in March 1918. Studies of incident records find no higher rate of losses here than in other busy stretches of ocean. The triangle includes the Puerto Rico Trench, the deepest part of the Atlantic.",
+      depth: "from shallow banks to about 8,370 m in the Puerto Rico Trench in the globe data; most of the ocean inside is about 2,800\u20135,600 m"
+    }
+  ];
+  function llVec(lat, lon) {
+    const a = lat * RAD, o = lon * RAD;
+    return [Math.cos(a) * Math.sin(o), Math.sin(a), Math.cos(a) * Math.cos(o)];
+  }
+  var vdot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  function circleRing(lat, lon, rKm, n = 96) {
+    const out = [];
+    const d = rKm / 6371, p1 = lat * RAD, l1 = lon * RAD;
+    for (let i = 0; i < n; i++) {
+      const b = i / n * 2 * Math.PI;
+      const p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b));
+      const l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2));
+      out.push([p2 / RAD, (l2 / RAD + 540) % 360 - 180]);
+    }
+    return out;
+  }
+  function densifyRing(ring, step, closed) {
+    const out = [];
+    const n = closed ? ring.length : ring.length - 1;
+    for (let i = 0; i < n; i++) {
+      const a = llVec(ring[i][0], ring[i][1]), b = llVec(ring[(i + 1) % ring.length][0], ring[(i + 1) % ring.length][1]);
+      const ang = Math.acos(clampN(vdot(a, b), -1, 1));
+      const k = Math.max(1, Math.ceil(ang / RAD / step));
+      for (let j = 0; j < k; j++) {
+        const t = j / k;
+        if (ang < 1e-9) {
+          out.push(a);
+          continue;
+        }
+        const s1 = Math.sin((1 - t) * ang) / Math.sin(ang), s2 = Math.sin(t * ang) / Math.sin(ang);
+        out.push([a[0] * s1 + b[0] * s2, a[1] * s1 + b[1] * s2, a[2] * s1 + b[2] * s2]);
+      }
+    }
+    if (!closed) out.push(llVec(ring[ring.length - 1][0], ring[ring.length - 1][1]));
+    return out;
+  }
+  function clipCap(pts, eye) {
+    const out = [];
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % n];
+      const fa = vdot(a, eye) - 1, fb = vdot(b, eye) - 1;
+      if (fa >= 0) out.push(a);
+      if (fa >= 0 !== fb >= 0) {
+        const t = fa / (fa - fb);
+        const m = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+        const l = Math.hypot(m[0], m[1], m[2]) || 1;
+        out.push([m[0] / l, m[1] / l, m[2] / l]);
+      }
+    }
+    return out;
+  }
+  function pointInRing(lat, lon, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const yi = ring[i][0], xi = ring[i][1], yj = ring[j][0], xj = ring[j][1];
+      if (yi > lat !== yj > lat && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
   function Globe(props) {
-    const theme = useGrokTheme();
-    const wrapRef = useRef(null);
-    const mountRef = useRef(null);
-    const flatRef = useRef(null);
-    const markerRef = useRef(null);
-    const tipRef = useRef(null);
-    const [size, setSize] = useState({ w: 800, h: 560 });
-    const [mode, setMode] = useState("init");
-    const [tip, setTip] = useState("");
-    const V = useRef({ lon0: -150, lat0: 15, dist: 3, vx: 0, vy: 0, drag: false, moved: 0, anim: null });
-    const P = useRef(props);
+    const theme = (0, import_canvas.useGrokTheme)();
+    const wrapRef = (0, import_canvas.useRef)(null);
+    const mountRef = (0, import_canvas.useRef)(null);
+    const flatRef = (0, import_canvas.useRef)(null);
+    const markerRef = (0, import_canvas.useRef)(null);
+    const tipRef = (0, import_canvas.useRef)(null);
+    const overlayRef = (0, import_canvas.useRef)(null);
+    const projRef = (0, import_canvas.useRef)({ mode: "gl", w: 0, h: 0, mvp: null, eye: null });
+    const drawOverlayRef = (0, import_canvas.useRef)(() => {
+    });
+    const [size, setSize] = (0, import_canvas.useState)({ w: 800, h: 560 });
+    const [mode, setMode] = (0, import_canvas.useState)("init");
+    const [tip, setTip] = (0, import_canvas.useState)("");
+    const V = (0, import_canvas.useRef)({ lon0: -150, lat0: 15, dist: 3, vx: 0, vy: 0, drag: false, moved: 0, anim: null });
+    const P = (0, import_canvas.useRef)(props);
     P.current = props;
-    const S = useRef(null);
-    const disp = useRef(null);
-    const ptrs = useRef(/* @__PURE__ */ new Map());
-    const pinch = useRef(0);
-    const last = useRef({ x: 0, y: 0, t: 0 });
-    const dirty = useRef(true);
-    const hoverPos = useRef(null);
-    useEffect(() => {
+    const S = (0, import_canvas.useRef)(null);
+    const disp = (0, import_canvas.useRef)(null);
+    const ptrs = (0, import_canvas.useRef)(/* @__PURE__ */ new Map());
+    const pinch = (0, import_canvas.useRef)(0);
+    const last = (0, import_canvas.useRef)({ x: 0, y: 0, t: 0 });
+    const dirty = (0, import_canvas.useRef)(true);
+    const hoverPos = (0, import_canvas.useRef)(null);
+    (0, import_canvas.useEffect)(() => {
       const el = wrapRef.current;
       if (!el) return;
       const fit = () => {
@@ -366,21 +577,21 @@
       ro.observe(el);
       return () => ro.disconnect();
     }, []);
-    useEffect(() => {
+    (0, import_canvas.useEffect)(() => {
       const p = props.pick;
       if (!p || p.key === 0 || !p.fly) return;
       const spot = SPOTS.find((s) => s.lat === p.lat && s.lon === p.lon);
-      V.current.anim = { lon: p.lon, lat: p.lat, dist: spot ? spot.alt : 2 };
+      V.current.anim = { lon: p.lon, lat: p.lat, dist: p.dist ?? (spot ? spot.alt : 2) };
       V.current.vx = 0;
       V.current.vy = 0;
       dirty.current = true;
     }, [props.pick]);
-    useEffect(() => {
+    (0, import_canvas.useEffect)(() => {
       dirty.current = true;
       if (S.current && S.current.setExag) S.current.setExag(props.exag);
       if (flatRef.current) drawFlat();
     }, [props.exag]);
-    useEffect(() => {
+    (0, import_canvas.useEffect)(() => {
       if (!props.grid || disp.current) return;
       const g = props.grid;
       const t = setTimeout(() => {
@@ -391,7 +602,7 @@
       }, 20);
       return () => clearTimeout(t);
     }, [props.grid]);
-    useEffect(() => {
+    (0, import_canvas.useEffect)(() => {
       let cancelled = false, raf = 0;
       const mount = mountRef.current;
       if (!mount) return;
@@ -637,6 +848,7 @@
         camState.up = cross(camState.right, camState.fwd);
         camState.aspect = w / h;
         camState.mvp = mvp;
+        projRef.current = { mode: "gl", w, h, mvp, eye };
         gl.viewport(0, 0, cw, ch);
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -682,6 +894,7 @@
             } else mr.style.display = "none";
           } else mr.style.display = "none";
         }
+        drawOverlayRef.current();
       };
       raf = requestAnimationFrame(loop);
       return () => {
@@ -723,6 +936,183 @@
       const lon = Math.atan2(p[0], p[2]) / RAD;
       return { lat, lon };
     }
+    const zoneRings = (0, import_canvas.useMemo)(() => ZONES.map((z) => ({
+      fills: z.polys.map((p) => densifyRing(p, 0.6, true)).concat(z.circles.map((c) => densifyRing(circleRing(c.lat, c.lon, c.r), 0.6, true))),
+      outlines: z.polys.map((p) => densifyRing(p, 0.6, true)),
+      circles: z.circles.map((c) => densifyRing(circleRing(c.lat, c.lon, c.r), 0.6, true)),
+      line: z.line.length ? densifyRing(z.line, 0.6, false) : [],
+      llRings: z.polys.concat(z.circles.map((c) => circleRing(c.lat, c.lon, c.r)))
+    })), []);
+    function projectPt(p, pr) {
+      if (pr.mode === "2d" || !pr.mvp || !pr.eye) {
+        const lat = Math.asin(clampN(p[1], -1, 1)) / RAD, lon = Math.atan2(p[0], p[2]) / RAD;
+        return { x: (lon + 180) / 360 * pr.w, y: (90 - lat) / 180 * pr.h, vis: true };
+      }
+      const m = pr.mvp;
+      const q = [p[0] * 1.003, p[1] * 1.003, p[2] * 1.003];
+      const cx = m[0] * q[0] + m[4] * q[1] + m[8] * q[2] + m[12];
+      const cy = m[1] * q[0] + m[5] * q[1] + m[9] * q[2] + m[13];
+      const cw = m[3] * q[0] + m[7] * q[1] + m[11] * q[2] + m[15];
+      const dist = Math.hypot(pr.eye[0], pr.eye[1], pr.eye[2]);
+      const facing = vdot(p, pr.eye) / dist > 1 / dist;
+      return { x: (cx / cw + 1) / 2 * pr.w, y: (1 - cy / cw) / 2 * pr.h, vis: facing && cw > 0 };
+    }
+    function capVec() {
+      const pr = projRef.current;
+      if (pr.mode === "2d" || !pr.eye) return null;
+      return [pr.eye[0], pr.eye[1], pr.eye[2]];
+    }
+    function traceRing(x, pts, pr, closed) {
+      let started = false;
+      const seq = closed ? pts.concat([pts[0]]) : pts;
+      for (const p of seq) {
+        const q = projectPt(p, pr);
+        if (!q.vis) {
+          started = false;
+          continue;
+        }
+        if (!started) {
+          x.moveTo(q.x, q.y);
+          started = true;
+        } else x.lineTo(q.x, q.y);
+      }
+    }
+    function drawOverlay() {
+      const c = overlayRef.current;
+      const wrap = wrapRef.current;
+      if (!c || !wrap) return;
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      if (!w || !h) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+      }
+      const x = c.getContext("2d");
+      if (!x) return;
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      x.clearRect(0, 0, w, h);
+      const pr = projRef.current;
+      if (!pr.w) return;
+      const P0 = P.current;
+      const cap = capVec();
+      x.font = "600 12px " + theme.font.family;
+      x.textBaseline = "middle";
+      const label = (t, px, py, color) => {
+        x.lineWidth = 3;
+        x.strokeStyle = "rgba(0,0,0,0.75)";
+        x.lineJoin = "round";
+        x.strokeText(t, px, py);
+        x.fillStyle = color;
+        x.fillText(t, px, py);
+      };
+      if (P0.missing) {
+        ZONES.forEach((z, zi) => {
+          const R = zoneRings[zi];
+          const selected = !!P0.sel && P0.sel.kind === "zone" && P0.sel.id === z.id;
+          x.beginPath();
+          for (const ring of R.fills) {
+            const clipped = cap ? clipCap(ring, cap) : ring;
+            if (clipped.length < 3) continue;
+            clipped.forEach((p, i) => {
+              const q2 = projectPt(p, pr);
+              if (i === 0) x.moveTo(q2.x, q2.y);
+              else x.lineTo(q2.x, q2.y);
+            });
+            x.closePath();
+          }
+          x.fillStyle = z.color;
+          x.globalAlpha = selected ? 0.5 : 0.32;
+          x.fill();
+          x.globalAlpha = 1;
+          x.beginPath();
+          for (const ring of R.outlines.concat(R.circles)) {
+            if (cap) {
+              const clipped = clipCap(ring, cap);
+              if (clipped.length >= 2) clipped.concat([clipped[0]]).forEach((p, i) => {
+                const q2 = projectPt(p, pr);
+                if (i === 0) x.moveTo(q2.x, q2.y);
+                else x.lineTo(q2.x, q2.y);
+              });
+            } else traceRing(x, ring, pr, true);
+          }
+          x.strokeStyle = z.color;
+          x.lineWidth = selected ? 3 : 1.8;
+          x.stroke();
+          if (R.line.length) {
+            x.beginPath();
+            traceRing(x, R.line, pr, false);
+            x.setLineDash([5, 4]);
+            x.strokeStyle = "#fff4e0";
+            x.lineWidth = 1.4;
+            x.stroke();
+            x.setLineDash([]);
+          }
+          const lp = llVec(z.lat, z.lon);
+          const q = projectPt(lp, pr);
+          if (q.vis) {
+            const short = z.id === "mh-atsb" ? "MH370 search 2014\u201317" : z.id === "mh-2018" ? "MH370 search 2018" : z.id === "mh-radar" ? "Last radar contact" : z.id === "ae-howland" ? "Howland Island" : z.id === "bermuda" ? "Bermuda Triangle" : "Nikumaroro";
+            label(short, q.x + 6, q.y - 10, "#fff4e0");
+          }
+        });
+      }
+      if (P0.wrecks) {
+        for (const wk of WRECKS) {
+          const q = projectPt(llVec(wk.lat, wk.lon), pr);
+          if (!q.vis) continue;
+          const selected = !!P0.sel && P0.sel.kind === "wreck" && P0.sel.id === wk.id;
+          const r = selected ? 8 : 6;
+          x.beginPath();
+          x.moveTo(q.x, q.y - r);
+          x.lineTo(q.x + r, q.y);
+          x.lineTo(q.x, q.y + r);
+          x.lineTo(q.x - r, q.y);
+          x.closePath();
+          x.fillStyle = selected ? "#ffffff" : "#ff3b30";
+          x.fill();
+          x.lineWidth = 2;
+          x.strokeStyle = "#1a0500";
+          x.stroke();
+          if (selected) {
+            x.beginPath();
+            x.arc(q.x, q.y, r + 5, 0, Math.PI * 2);
+            x.strokeStyle = "#ff3b30";
+            x.lineWidth = 2;
+            x.stroke();
+          }
+          label(wk.short, q.x + r + 4, q.y, "#ffffff");
+        }
+      }
+    }
+    drawOverlayRef.current = drawOverlay;
+    (0, import_canvas.useEffect)(() => {
+      dirty.current = true;
+      drawOverlayRef.current();
+      if (mode === "2d") drawFlat();
+    }, [props.wrecks, props.missing, props.sel, mode]);
+    function hitOverlay(clientX, clientY) {
+      const wrap = wrapRef.current;
+      if (!wrap) return null;
+      const rect = wrap.getBoundingClientRect();
+      const sx = clientX - rect.left, sy = clientY - rect.top;
+      const pr = projRef.current;
+      const P0 = P.current;
+      if (P0.wrecks) {
+        for (const wk of WRECKS) {
+          const q = projectPt(llVec(wk.lat, wk.lon), pr);
+          if (q.vis && Math.hypot(q.x - sx, q.y - sy) <= 14) return { sel: { kind: "wreck", id: wk.id }, lat: wk.lat, lon: wk.lon, dist: wk.dist };
+        }
+      }
+      if (P0.missing) {
+        const ll = screenToLL(clientX, clientY);
+        if (!ll) return null;
+        for (let zi = ZONES.length - 1; zi >= 0; zi--) {
+          const z = ZONES[zi];
+          if (zoneRings[zi].llRings.some((ring) => pointInRing(ll.lat, ll.lon, ring))) return { sel: { kind: "zone", id: z.id }, lat: ll.lat, lon: ll.lon, dist: 0 };
+        }
+      }
+      return null;
+    }
     function drawFlat() {
       const c = flatRef.current;
       const d = disp.current;
@@ -734,6 +1124,7 @@
       const img = x.createImageData(DW, DH);
       img.data.set(P.current.exag ? d.exag : d.normal);
       x.putImageData(img, 0, 0);
+      projRef.current = { mode: "2d", w: c.clientWidth || DW, h: c.clientHeight || DH, mvp: null, eye: null };
       const pk = P.current.pick;
       if (pk) {
         const px = (pk.lon + 180) / 360 * DW, py = (90 - pk.lat) / 180 * DH;
@@ -744,9 +1135,16 @@
         x.stroke();
       }
     }
-    useEffect(() => {
+    (0, import_canvas.useEffect)(() => {
       if (mode === "2d") drawFlat();
     }, [mode, props.pick, props.grid]);
+    (0, import_canvas.useEffect)(() => {
+      if (mode !== "2d") return;
+      const c = overlayRef.current, f = flatRef.current;
+      if (!c || !f) return;
+      projRef.current = { mode: "2d", w: f.clientWidth, h: f.clientHeight, mvp: null, eye: null };
+      drawOverlayRef.current();
+    });
     const onDown = (e) => {
       const el = e.currentTarget;
       try {
@@ -833,10 +1231,16 @@
           v.vy = 0;
         }
         if (wasSingle && v.moved <= 4) {
-          const ll = screenToLL(e.clientX, e.clientY);
-          if (ll && P.current.grid) {
-            P.current.onPick(ll.lat, ll.lon);
+          const hit = hitOverlay(e.clientX, e.clientY);
+          if (hit && P.current.grid) {
+            P.current.onSelect(hit.sel, hit.lat, hit.lon);
             dirty.current = true;
+          } else {
+            const ll = screenToLL(e.clientX, e.clientY);
+            if (ll && P.current.grid) {
+              P.current.onPick(ll.lat, ll.lon);
+              dirty.current = true;
+            }
           }
         }
       }
@@ -844,7 +1248,7 @@
     const onLeave = () => {
       setTip("");
     };
-    useEffect(() => {
+    (0, import_canvas.useEffect)(() => {
       const el = wrapRef.current;
       if (!el) return;
       const onWheel = (ev) => {
@@ -884,6 +1288,7 @@
       },
       /* @__PURE__ */ React.createElement("div", { ref: mountRef, style: { position: "absolute", inset: 0, display: mode === "2d" ? "none" : "block" } }),
       mode === "2d" ? /* @__PURE__ */ React.createElement("canvas", { ref: flatRef, style: { position: "absolute", inset: 0, width: "100%", height: "100%" } }) : null,
+      /* @__PURE__ */ React.createElement("canvas", { ref: overlayRef, style: { position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" } }),
       /* @__PURE__ */ React.createElement("div", { ref: markerRef, style: { position: "absolute", display: "none", width: 18, height: 18, marginLeft: -9, marginTop: -9, borderRadius: 9, border: "2px solid #ffb020", boxShadow: "0 0 0 2px rgba(0,0,0,0.6), 0 0 10px rgba(255,176,32,0.9)", pointerEvents: "none" } }),
       tip ? /* @__PURE__ */ React.createElement("div", { ref: tipRef, style: { position: "absolute", pointerEvents: "none", background: "rgba(5,10,22,0.85)", color: "#fff", fontSize: 12, padding: "4px 8px", borderRadius: 6, fontFamily: theme.font.family, whiteSpace: "nowrap", maxWidth: 320, overflow: "hidden" } }, tip) : null,
       mode === "gl" ? /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", right: 10, top: 10, display: "flex", flexDirection: "column", gap: 6 }, onPointerDown: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("button", { style: btn, "aria-label": "Zoom in", onClick: () => zoomBy(0.7) }, "+"), /* @__PURE__ */ React.createElement("button", { style: btn, "aria-label": "Zoom out", onClick: () => zoomBy(1.4) }, "\u2212"), /* @__PURE__ */ React.createElement("button", { style: { ...btn, fontSize: 11 }, "aria-label": "Reset view", onClick: resetView }, "\u27F2")) : null,
@@ -891,9 +1296,9 @@
     );
   }
   function Legend() {
-    const theme = useGrokTheme();
-    const ref = useRef(null);
-    useEffect(() => {
+    const theme = (0, import_canvas.useGrokTheme)();
+    const ref = (0, import_canvas.useRef)(null);
+    (0, import_canvas.useEffect)(() => {
       const c = ref.current;
       if (!c) return;
       const W = 600, H = 18;
@@ -915,8 +1320,27 @@
       return /* @__PURE__ */ React.createElement("div", { key: t, style: { flex: 1, background: "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")" } });
     })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", marginTop: 2 } }, /* @__PURE__ */ React.createElement("span", null, "0 m"), /* @__PURE__ */ React.createElement("span", null, "1,000 m"), /* @__PURE__ */ React.createElement("span", null, "3,000 m"), /* @__PURE__ */ React.createElement("span", null, "6,000 m+"))));
   }
+  function gridDepthText(r) {
+    if (!r) return "still loading";
+    if (r.cls === 1) return "the grid marks this point as land" + (r.elev >= 0 ? ", " + fmtInt(r.elev) + " m above sea level" : ", " + fmtInt(-r.elev) + " m below sea level");
+    const d = Math.max(0, -r.elev);
+    return fmtInt(d) + " m (" + fmtInt(d * FT) + " ft)";
+  }
+  function OverlayInfo(props) {
+    const theme = (0, import_canvas.useGrokTheme)();
+    const box = { border: "1px solid " + theme.border.default, borderRadius: 12, padding: "12px 16px", marginTop: 10, fontFamily: theme.font.family };
+    const sub = { color: theme.text.secondary, fontSize: 14 };
+    if (props.sel.kind === "wreck") {
+      const wk = WRECKS.find((w) => w.id === props.sel.id);
+      if (!wk) return null;
+      return /* @__PURE__ */ React.createElement("div", { style: box }, /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, fontWeight: 600, fontSize: 18 } }, wk.name), /* @__PURE__ */ React.createElement("div", { style: sub }, wk.date, " \xB7 ", fmtLL(wk.lat, wk.lon)), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, marginTop: 6 } }, wk.story), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, marginTop: 6 } }, "Published depth: ", wk.depth), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary } }, "Depth in the globe data at this point: ", gridDepthText(props.r)), wk.note ? /* @__PURE__ */ React.createElement("div", { style: { ...sub, marginTop: 6 } }, wk.note) : null);
+    }
+    const z = ZONES.find((q) => q.id === props.sel.id);
+    if (!z) return null;
+    return /* @__PURE__ */ React.createElement("div", { style: box }, /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, fontWeight: 600, fontSize: 18 } }, z.name), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, marginTop: 6 } }, z.text), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, marginTop: 6 } }, "Typical depth: ", z.depth, "."), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary } }, "Depth in the globe data where you clicked: ", gridDepthText(props.r), props.r ? " at " + fmtLL(props.r.lat, props.r.lon) : ""), /* @__PURE__ */ React.createElement("div", { style: { ...sub, marginTop: 6 } }, "Shaded areas show search regions and hypotheses, not a known location."));
+  }
   function Readout(props) {
-    const theme = useGrokTheme();
+    const theme = (0, import_canvas.useGrokTheme)();
     const r = props.r;
     const box = { border: "1px solid " + theme.border.default, borderRadius: 12, padding: "14px 16px", fontFamily: theme.font.family, minHeight: 120 };
     if (!r) {
@@ -949,17 +1373,20 @@
     return /* @__PURE__ */ React.createElement("div", { style: box }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 24 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 260px" } }, /* @__PURE__ */ React.createElement("div", { style: sub }, title), /* @__PURE__ */ React.createElement("div", { style: big }, main, " ", /* @__PURE__ */ React.createElement("span", { style: { fontSize: 18, color: theme.text.secondary, fontWeight: 400 } }, "\xB7 ", second)), r.place ? /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, marginTop: 6 } }, r.place) : null), /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 220px" } }, /* @__PURE__ */ React.createElement("div", { style: sub }, "Location"), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, fontSize: 18, marginTop: 2 } }, fmtLL(r.lat, r.lon)), /* @__PURE__ */ React.createElement("div", { style: { ...sub, marginTop: 4 } }, "Decimal: ", r.lat.toFixed(3), ", ", r.lon.toFixed(3)))), note ? /* @__PURE__ */ React.createElement("div", { style: { ...sub, marginTop: 8 } }, note) : null);
   }
   function App() {
-    const theme = useGrokTheme();
-    const hosts = useRef({});
-    const gridRef = useRef({ elev: new Int16Array(GW * GH), cls: new Uint8Array(GW * GH) });
-    const [grid, setGrid] = useState(null);
-    const [loadedN, setLoadedN] = useState(0);
-    const [failed, setFailed] = useState(false);
-    const [exag, setExag] = useState(false);
-    const [spin, setSpin] = useState(false);
-    const [pick, setPick] = useState(null);
-    const keyRef = useRef(0);
-    useEffect(() => {
+    const theme = (0, import_canvas.useGrokTheme)();
+    const hosts = (0, import_canvas.useRef)({});
+    const gridRef = (0, import_canvas.useRef)({ elev: new Int16Array(GW * GH), cls: new Uint8Array(GW * GH) });
+    const [grid, setGrid] = (0, import_canvas.useState)(null);
+    const [loadedN, setLoadedN] = (0, import_canvas.useState)(0);
+    const [failed, setFailed] = (0, import_canvas.useState)(false);
+    const [exag, setExag] = (0, import_canvas.useState)(false);
+    const [spin, setSpin] = (0, import_canvas.useState)(false);
+    const [pick, setPick] = (0, import_canvas.useState)(null);
+    const [wrecks, setWrecks] = (0, import_canvas.useState)(false);
+    const [missing, setMissing] = (0, import_canvas.useState)(false);
+    const [sel, setSel] = (0, import_canvas.useState)(null);
+    const keyRef = (0, import_canvas.useRef)(0);
+    (0, import_canvas.useEffect)(() => {
       let cancelled = false;
       const done = /* @__PURE__ */ new Set();
       const tries = {};
@@ -1005,57 +1432,83 @@
         if (timer) clearTimeout(timer);
       };
     }, []);
-    const reading = useMemo(() => pick && grid ? readPoint(grid, pick.lat, pick.lon) : null, [pick, grid]);
+    const reading = (0, import_canvas.useMemo)(() => pick && grid ? readPoint(grid, pick.lat, pick.lon) : null, [pick, grid]);
     const onPick = (lat, lon) => {
       keyRef.current += 1;
+      setSel(null);
       setPick({ lat, lon, key: keyRef.current, fly: false });
+    };
+    const onSelect = (o, lat, lon) => {
+      keyRef.current += 1;
+      setSel(o);
+      if (o.kind === "wreck") {
+        const wk = WRECKS.find((w) => w.id === o.id);
+        setPick({ lat: wk ? wk.lat : lat, lon: wk ? wk.lon : lon, key: keyRef.current, fly: true, dist: wk ? wk.dist : 1.7 });
+      } else setPick({ lat, lon, key: keyRef.current, fly: false });
+    };
+    const goWreck = (wk) => {
+      keyRef.current += 1;
+      setSel({ kind: "wreck", id: wk.id });
+      setPick({ lat: wk.lat, lon: wk.lon, key: keyRef.current, fly: true, dist: wk.dist });
+    };
+    const goZone = (z) => {
+      keyRef.current += 1;
+      setSel({ kind: "zone", id: z.id });
+      setPick({ lat: z.lat, lon: z.lon, key: keyRef.current, fly: true, dist: z.dist });
     };
     const jump = (s) => {
       keyRef.current += 1;
+      setSel(null);
       setPick({ lat: s.lat, lon: s.lon, key: keyRef.current, fly: true });
     };
     return /* @__PURE__ */ React.createElement(
-      Page,
+      import_canvas.Page,
       {
         title: "Earth's water depth",
         width: "full",
         summary: "A rotatable 3D globe coloured by ocean depth. Click anywhere to read the water depth, or the land elevation, at that spot.",
         sources: ["NOAA National Centers for Environmental Information, ETOPO 2022 Global Relief Model (15 arc-second surface elevation), averaged here to a 2 arc-minute grid", "Natural Earth 1:10m land and lakes, used to tell ocean, land and lakes apart"]
       },
-      /* @__PURE__ */ React.createElement(Section, null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginBottom: 10 } }, /* @__PURE__ */ React.createElement(Toggle, { label: "Exaggerated relief", value: exag, onChange: (v) => setExag(v) }), /* @__PURE__ */ React.createElement(Toggle, { label: "Auto-rotate", value: spin, onChange: (v) => setSpin(v) }), /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, failed ? "Some depth data could not be loaded." : grid ? "Depth data loaded: 2\u2032 global grid" : "Loading depth data\u2026 " + loadedN + "/16")), /* @__PURE__ */ React.createElement(Globe, { grid, exag, spin, pick, onPick }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Go to:"), SPOTS.map((s) => /* @__PURE__ */ React.createElement(Button, { key: s.name, label: s.name, variant: "quiet", onClick: () => jump(s) }))), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 12 } }, /* @__PURE__ */ React.createElement(Readout, { r: reading, loading: !grid })), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement(Legend, null)), /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", style: { position: "absolute", left: 0, top: 0, width: 2, height: 2, overflow: "hidden", opacity: 0.01, pointerEvents: "none" } }, /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      /* @__PURE__ */ React.createElement(import_canvas.Section, null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginBottom: 10 } }, /* @__PURE__ */ React.createElement(import_canvas.Toggle, { label: "Exaggerated relief", value: exag, onChange: (v) => setExag(v) }), /* @__PURE__ */ React.createElement(import_canvas.Toggle, { label: "Auto-rotate", value: spin, onChange: (v) => setSpin(v) }), /* @__PURE__ */ React.createElement(import_canvas.Toggle, { label: "Historic wrecks", value: wrecks, onChange: (v) => {
+        setWrecks(v);
+        if (!v && sel && sel.kind === "wreck") setSel(null);
+      } }), /* @__PURE__ */ React.createElement(import_canvas.Toggle, { label: "Still missing", value: missing, onChange: (v) => {
+        setMissing(v);
+        if (!v && sel && sel.kind === "zone") setSel(null);
+      } }), /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, failed ? "Some depth data could not be loaded." : grid ? "Depth data loaded: 2\u2032 global grid" : "Loading depth data\u2026 " + loadedN + "/16")), /* @__PURE__ */ React.createElement(Globe, { grid, exag, spin, pick, onPick, wrecks, missing, sel, onSelect }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Go to:"), SPOTS.map((s) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: s.name, label: s.name, variant: "quiet", onClick: () => jump(s) }))), wrecks ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Historic wrecks:"), WRECKS.map((wk) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: wk.id, label: wk.short, variant: "quiet", onClick: () => goWreck(wk) }))) : null, missing ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Still missing:"), ZONES.map((z) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: z.id, label: z.name.replace(" \xB7 ", ": "), variant: "quiet", onClick: () => goZone(z) }))) : null, /* @__PURE__ */ React.createElement("div", { style: { marginTop: 12 } }, /* @__PURE__ */ React.createElement(Readout, { r: reading, loading: !grid }), sel ? /* @__PURE__ */ React.createElement(OverlayInfo, { sel, r: reading }) : null), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement(Legend, null)), /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", style: { position: "absolute", left: 0, top: 0, width: 2, height: 2, overflow: "hidden", opacity: 0.01, pointerEvents: "none" } }, /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-00"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-00.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-00.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-01"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-01.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-01.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-02"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-02.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-02.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-03"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-03.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-03.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-10"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-10.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-10.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-11"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-11.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-11.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-12"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-12.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-12.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-13"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-13.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-13.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-20"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-20.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-20.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-21"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-21.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-21.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-22"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-22.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-22.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-23"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-23.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-23.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-30"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-30.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-30.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-31"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-31.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-31.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-32"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-32.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-32.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-33"] = el;
-      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(Image, { src: "depth-tile-33.webp", alt: "Ocean depth data tile" })))),
-      /* @__PURE__ */ React.createElement(Section, { heading: "About the data" }, /* @__PURE__ */ React.createElement(Text, null, "Depths and elevations come from NOAA's ETOPO 2022 global relief model. The full 15 arc-second model was averaged to 2 arc-minutes, so each reading is the average over a cell about 3.7 km across (smaller toward the poles). Narrow trenches are smoothed by that averaging: the Challenger Deep, about 10,935 m deep, reads about 10,476 m here. Land, ocean and lakes are separated with Natural Earth's 1:10 million land and lake outlines. For lakes and the Caspian Sea the value shown is the elevation of the lake bed or surface relative to sea level, not the depth below the lake surface."))
+      }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-33.webp", alt: "Ocean depth data tile" })))),
+      /* @__PURE__ */ React.createElement(import_canvas.Section, { heading: "About the data" }, /* @__PURE__ */ React.createElement(import_canvas.Text, null, `Depths and elevations come from NOAA's ETOPO 2022 global relief model. The full 15 arc-second model was averaged to 2 arc-minutes, so each reading is the average over a cell about 3.7 km across (smaller toward the poles). Narrow trenches are smoothed by that averaging: the Challenger Deep, about 10,935 m deep, reads about 10,476 m here. Land, ocean and lakes are separated with Natural Earth's 1:10 million land and lake outlines. The Historic wrecks layer uses published wreck positions: RMS Titanic 41\xB043\u203232\u2033N 49\xB056\u203249\u2033W, about 3,800 m (Wikipedia, "Wreck of the Titanic"); HMHS Britannic 37\xB042\u203205\u2033N 24\xB017\u203202\u2033E, about 122 m (Wikipedia, "HMHS Britannic"); Bismarck 48\xB010\u2032N 16\xB012\u2032W, about 4,791 m (Wikipedia, "German battleship Bismarck"); USS Indianapolis about 12\xB002\u2032N 134\xB048\u2032E, about 5,500 m, an approximate published position (Shipwreck Finder; Wikipedia notes the released coordinates are for the general area); USS Arizona Memorial 21\xB021\u203254\u2033N 157\xB057\u203200\u2033W, in about 38 ft of water (Wikipedia, "USS Arizona Memorial"; National Park Service). RMS Olympic, Titanic's other sister, was scrapped at Jarrow from 1935 and is not a wreck. The Still missing layer uses MH370 search outlines and the 7th arc published by the Australian Transport Safety Bureau and redrawn at theseventharc.com, the last radar contact at 6.578\xB0N 96.341\xB0E, and the positions of Howland Island (0\xB048\u203226\u2033N 176\xB037\u203200\u2033W) and Nikumaroro (4\xB040\u203232\u2033S 174\xB031\u203204\u2033W) from Wikipedia. Search zones are areas, not confirmed crash sites. The Bermuda Triangle is drawn as the triangle between Miami (25.76\xB0N 80.19\xB0W), Bermuda (32.30\xB0N 64.78\xB0W) and San Juan, Puerto Rico (18.47\xB0N 66.11\xB0W). For lakes and the Caspian Sea the value shown is the elevation of the lake bed or surface relative to sea level, not the depth below the lake surface.`))
     );
   }
   window.DepthApp = App;
