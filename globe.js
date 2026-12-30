@@ -329,6 +329,12 @@
     { name: "Mid-Atlantic Ridge", lat: 0, lon: -25, alt: 2.2 },
     { name: "Dogger Bank (shallow shelf)", lat: 54.75, lon: 2, alt: 1.9 }
   ];
+  var ERAS = [
+    { id: "exploration", label: "Columbus era / Age of Exploration", color: "#ffd166" },
+    { id: "wwi", label: "World War I", color: "#ff9f43" },
+    { id: "wwii", label: "World War II", color: "#ff4d4d" },
+    { id: "other", label: "Other", color: "#f0f0ff" }
+  ];
   var PUBLISHED_DEPTHS = {
     titanic: { m: "~3,800 m", ft: "12,500 ft", water: "North Atlantic Ocean" },
     britannic: { m: "~120 m", ft: "400 ft", water: "Aegean Sea, Kea Channel" },
@@ -336,6 +342,35 @@
     indianapolis: { m: "~5,500 m", ft: "18,000 ft", water: "Philippine Sea" },
     arizona: { m: "~12 m", ft: "38 ft", water: "Pearl Harbor, Hawaii" },
     fitzgerald: { m: "~162 m", ft: "530 ft", water: "Lake Superior" },
+    "yamato": { "m": "~340 m", "ft": "1,115 ft", "water": "East China Sea" },
+    "musashi": { "m": "~1,000 m", "ft": "3,281 ft", "water": "Sibuyan Sea" },
+    "hood": { "m": "~2,800 m", "ft": "9,186 ft", "water": "Denmark Strait" },
+    "lexington": { "m": "~3,000 m", "ft": "9,843 ft", "water": "Coral Sea" },
+    "yorktown": { "m": "~5,000 m", "ft": "16,404 ft", "water": "Central Pacific Ocean, near Midway" },
+    "akagi": { "m": "~5,490 m", "ft": "18,011 ft", "water": "Central Pacific Ocean, near Midway" },
+    "kaga": { "m": "~5,400 m", "ft": "17,717 ft", "water": "Central Pacific Ocean, near Midway" },
+    "pow": { "m": "~68 m", "ft": "223 ft", "water": "South China Sea" },
+    "repulse": { "m": "~56 m", "ft": "183 ft", "water": "South China Sea" },
+    "gustloff": { "m": "~44 m", "ft": "144 ft", "water": "Baltic Sea" },
+    "johnston": { "m": "~6,456 m", "ft": "21,180 ft", "water": "Philippine Sea, off Samar" },
+    "scharnhorst": { "m": "~290 m", "ft": "951 ft", "water": "Barents Sea, off North Cape" },
+    "tirpitz": { "m": "~5 m", "ft": "16 ft", "water": "H\xE5k\xF8ya, near Troms\xF8, Norway" },
+    "lancastria": { "m": "~26 m", "ft": "85 ft", "water": "Bay of Biscay, off Saint-Nazaire" },
+    "juneau": { "m": "~4,200 m", "ft": "13,780 ft", "water": "Pacific Ocean, Solomon Islands" },
+    "lusitania": { "m": "~93 m", "ft": "305 ft", "water": "Celtic Sea, off Kinsale, Ireland" },
+    "sms-scharnhorst": { "m": "~1,610 m", "ft": "5,282 ft", "water": "South Atlantic Ocean, southeast of the Falkland Islands" },
+    "invincible": { "m": "~55 m", "ft": "180 ft", "water": "North Sea" },
+    "queenmary": { "m": "~60 m", "ft": "197 ft", "water": "North Sea" },
+    "mendi": { "m": "~36 m", "ft": "118 ft", "water": "English Channel, south of the Isle of Wight" },
+    "hampshire": { "m": "~62 m", "ft": "203 ft", "water": "North Sea, off Orkney" },
+    "scapa": { "m": "Up to 47 m", "ft": "154 ft", "water": "Scapa Flow, Orkney" },
+    "santamaria": { "m": "Unknown", "ft": "", "water": "North coast of Hispaniola, near Cap-Ha\xEFtien" },
+    "columbus1503": { "m": "Unknown", "ft": "", "water": "St. Ann's Bay, Jamaica" },
+    "maryrose": { "m": "~11 m", "ft": "36 ft", "water": "The Solent, England" },
+    "sanjose": { "m": "~600 m", "ft": "1,969 ft", "water": "Caribbean Sea, southwest of Cartagena" },
+    "atocha": { "m": "~17 m", "ft": "56 ft", "water": "Florida Keys" },
+    "labelle": { "m": "Up to 4 m", "ft": "12 ft", "water": "Matagorda Bay, Texas" },
+    "vasa": { "m": "~32 m", "ft": "105 ft", "water": "Stockholm harbour, Sweden" },
     earhart: { m: "~5,000\u20135,500 m", ft: "16,400\u201318,000 ft", water: "Central Pacific Ocean, near Howland Island" }
   };
   var WRECKS = [
@@ -411,6 +446,35 @@
       note: "The wreck lies in two large pieces in Canadian waters of Lake Superior and is protected as a grave site.",
       dist: 1.5
     },
+    { "id": "yamato", "era": "wwii", "name": "Japanese battleship Yamato", "short": "Yamato", "lat": 30.36667, "lon": 128.06667, "date": "Sank 7 April 1945", "story": "The largest battleship ever built was sunk by waves of American carrier aircraft during her final sortie toward Okinawa.", "depth": "~340 m", "note": "The wreck lies in two main pieces.", "dist": 1.6, "source": { "title": "Wikipedia, Japanese battleship Yamato", "url": "https://en.wikipedia.org/wiki/Japanese_battleship_Yamato" } },
+    { "id": "musashi", "era": "wwii", "name": "Japanese battleship Musashi", "short": "Musashi", "lat": 13.11667, "lon": 122.53333, "date": "Sank 24 October 1944", "story": "Yamato's sister ship was sunk by American carrier aircraft during the Battle of Leyte Gulf; Paul Allen's team found the wreck in 2015.", "depth": "~1,000 m", "note": "Approximate position, based on the published sinking location; historical sources give slightly different positions. Published depth of the wreck is about 900\u20131,000 m.", "dist": 1.6, "source": { "title": "Wikipedia, Japanese battleship Musashi", "url": "https://en.wikipedia.org/wiki/Japanese_battleship_Musashi" }, "approx": true },
+    { "id": "hood", "era": "wwii", "name": "HMS Hood", "short": "HMS Hood", "lat": 63.40412, "lon": -32.0645, "date": "Sank 24 May 1941", "story": "The famous British battlecruiser exploded after being hit by Bismarck; only three of her 1,418 crew survived.", "depth": "~2,800 m", "note": "The wreck is a protected war grave.", "dist": 1.6, "source": { "title": "Wikipedia, HMS Hood", "url": "https://en.wikipedia.org/wiki/HMS_Hood" } },
+    { "id": "lexington", "era": "wwii", "name": "USS Lexington (CV-2)", "short": "USS Lexington", "lat": -15.3333, "lon": 155.5, "date": "Scuttled 8 May 1942", "story": "The American aircraft carrier was abandoned after catching fire at the Battle of the Coral Sea and was scuttled; RV Petrel found the wreck in 2018.", "depth": "~3,000 m", "note": "Approximate published position.", "dist": 1.6, "source": { "title": "Wikipedia, USS Lexington (CV-2)", "url": "https://en.wikipedia.org/wiki/USS_Lexington_(CV-2)" }, "approx": true },
+    { "id": "yorktown", "era": "wwii", "name": "USS Yorktown (CV-5)", "short": "USS Yorktown", "lat": 30.59972, "lon": -176.56778, "date": "Sank 7 June 1942", "story": "Damaged by Japanese aircraft at the Battle of Midway, the carrier was finished off by a Japanese submarine torpedo; Robert Ballard's expedition found her upright in 1998.", "depth": "~5,000 m", "note": "", "dist": 1.6, "source": { "title": "Wikipedia, USS Yorktown (CV-5)", "url": "https://en.wikipedia.org/wiki/USS_Yorktown_(CV-5)" } },
+    { "id": "akagi", "era": "wwii", "name": "Japanese aircraft carrier Akagi", "short": "Akagi", "lat": 30.5, "lon": -178.66667, "date": "Sank 5 June 1942", "story": "The flagship of Japan's carrier fleet was set ablaze by American dive bombers at Midway and scuttled the next day; RV Petrel found the wreck in 2019.", "depth": "~5,490 m", "note": "Approximate position; the marker shows the published position of the sinking.", "dist": 1.35, "source": { "title": "Wikipedia, Japanese aircraft carrier Akagi", "url": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Akagi" }, "approx": true },
+    { "id": "kaga", "era": "wwii", "name": "Japanese aircraft carrier Kaga", "short": "Kaga", "lat": 30.38333, "lon": -179.28333, "date": "Sank 4 June 1942", "story": "American dive bombers from USS Enterprise struck the carrier at the Battle of Midway; RV Petrel found the wreck standing upright in 2019.", "depth": "~5,400 m", "note": "Approximate position; the marker shows the published position of the sinking.", "dist": 1.35, "source": { "title": "Wikipedia, Japanese aircraft carrier Kaga", "url": "https://en.wikipedia.org/wiki/Japanese_aircraft_carrier_Kaga" }, "approx": true },
+    { "id": "pow", "era": "wwii", "name": "HMS Prince of Wales", "short": "HMS Prince of Wales", "lat": 3.56, "lon": 104.47833, "date": "Sank 10 December 1941", "story": "Japanese aircraft sank the British battleship off Malaya, together with HMS Repulse, showing the vulnerability of battleships to air attack.", "depth": "~68 m", "note": "Protected war grave; parts of the wreck have been damaged by illegal salvage.", "dist": 1.35, "source": { "title": "Wikipedia, HMS Prince of Wales (53)", "url": "https://en.wikipedia.org/wiki/HMS_Prince_of_Wales_(53)" } },
+    { "id": "repulse", "era": "wwii", "name": "HMS Repulse", "short": "HMS Repulse", "lat": 3.61667, "lon": 104.33333, "date": "Sank 10 December 1941", "story": "The British battlecruiser was sunk by Japanese bombers and torpedo planes off Malaya on the same day as HMS Prince of Wales.", "depth": "~56 m", "note": "Protected war grave; parts of the wreck have been damaged by illegal salvage.", "dist": 1.35, "source": { "title": "Wikipedia, HMS Repulse (1916)", "url": "https://en.wikipedia.org/wiki/HMS_Repulse_(1916)" } },
+    { "id": "gustloff", "era": "wwii", "name": "MV Wilhelm Gustloff", "short": "Wilhelm Gustloff", "lat": 55.0729, "lon": 17.4213, "date": "Sank 30 January 1945", "story": "A Soviet submarine torpedoed the German ship while it was evacuating civilians and soldiers; an estimated 9,000 people died, the greatest loss of life in the sinking of a single ship.", "depth": "~44 m", "note": "The wreck is a war grave, and diving and fishing are forbidden within 500 m of it.", "dist": 1.6, "source": { "title": "Wikipedia, MV Wilhelm Gustloff", "url": "https://en.wikipedia.org/wiki/MV_Wilhelm_Gustloff" } },
+    { "id": "johnston", "era": "wwii", "name": "USS Johnston (DD-557)", "short": "USS Johnston", "lat": 11.77, "lon": 126.15, "date": "Sank 25 October 1944", "story": "The destroyer charged a far larger Japanese fleet at the Battle off Samar and was sunk; Victor Vescovo's team confirmed the wreck in 2021.", "depth": "~6,456 m", "note": "Approximate published position. It was the deepest shipwreck ever surveyed until USS Samuel B. Roberts was found in 2022.", "dist": 1.6, "source": { "title": "Wikipedia, USS Johnston (DD-557)", "url": "https://en.wikipedia.org/wiki/USS_Johnston_(DD-557)" }, "approx": true },
+    { "id": "scharnhorst", "era": "wwii", "name": "German battleship Scharnhorst", "short": "Scharnhorst", "lat": 72.26667, "lon": 28.68333, "date": "Sank 26 December 1943", "story": "The Royal Navy sank the German battleship at the Battle of the North Cape as she tried to attack an Arctic convoy; 36 of nearly 2,000 crew survived.", "depth": "~290 m", "note": "", "dist": 1.6, "source": { "title": "Wikipedia, German battleship Scharnhorst", "url": "https://en.wikipedia.org/wiki/German_battleship_Scharnhorst" } },
+    { "id": "tirpitz", "era": "wwii", "name": "German battleship Tirpitz (salvage site)", "short": "Tirpitz (mostly scrapped)", "lat": 69.6469, "lon": 18.8075, "date": "Sank 12 November 1944", "story": "RAF bombers using Tallboy bombs capsized Bismarck's sister ship at her mooring near Troms\xF8.", "depth": "~5 m", "note": "Most of the wreck was broken up between 1948 and 1957. Only fragments and salvage debris remain in shallow water.", "dist": 1.6, "source": { "title": "Wikipedia, German battleship Tirpitz", "url": "https://en.wikipedia.org/wiki/German_battleship_Tirpitz" }, "approx": true, "depthTitle": "Water depth of the remaining debris" },
+    { "id": "lancastria", "era": "wwii", "name": "HMT Lancastria", "short": "Lancastria", "lat": 47.17389, "lon": -2.32083, "date": "Sank 17 June 1940", "story": "German bombers sank the Cunard liner while it was evacuating British troops and civilians from France; several thousand people died.", "depth": "~26 m", "note": "Protected as a war grave by France since 2006.", "dist": 1.6, "source": { "title": "Wikipedia, RMS Lancastria", "url": "https://en.wikipedia.org/wiki/RMS_Lancastria" } },
+    { "id": "juneau", "era": "wwii", "name": "USS Juneau (CL-52)", "short": "USS Juneau", "lat": -10.56667, "lon": 161.06667, "date": "Sank 13 November 1942", "story": "A Japanese submarine sank the light cruiser during the Naval Battle of Guadalcanal; the five Sullivan brothers were among the dead. RV Petrel found the wreck in 2018.", "depth": "~4,200 m", "note": "Approximate location of the sinking.", "dist": 1.6, "source": { "title": "Wikipedia, USS Juneau (CL-52)", "url": "https://en.wikipedia.org/wiki/USS_Juneau_(CL-52)" }, "approx": true },
+    { "id": "lusitania", "era": "wwi", "name": "RMS Lusitania", "short": "Lusitania", "lat": 51.4125, "lon": -8.54778, "date": "Sank 7 May 1915", "story": "A German U-boat torpedoed the British passenger liner off Ireland; 1,198 people died, and the sinking turned American opinion against Germany.", "depth": "~93 m", "note": "The wreck lies on her starboard side.", "dist": 1.6, "source": { "title": "Wikipedia, RMS Lusitania", "url": "https://en.wikipedia.org/wiki/RMS_Lusitania" } },
+    { "id": "sms-scharnhorst", "era": "wwi", "name": "SMS Scharnhorst", "short": "SMS Scharnhorst", "lat": -52.89694, "lon": -56.01639, "date": "Sank 8 December 1914", "story": "The German armoured cruiser, flagship of Admiral von Spee, sank with all hands at the Battle of the Falkland Islands; Mensun Bound's expedition found her in 2019.", "depth": "~1,610 m", "note": "", "dist": 1.6, "source": { "title": "Wikipedia, SMS Scharnhorst", "url": "https://en.wikipedia.org/wiki/SMS_Scharnhorst" } },
+    { "id": "invincible", "era": "wwi", "name": "HMS Invincible", "short": "HMS Invincible", "lat": 57.04444, "lon": 6.12083, "date": "Sank 31 May 1916", "story": "The British battlecruiser broke in two after a magazine explosion at the Battle of Jutland; only six crew survived.", "depth": "~55 m", "note": "", "dist": 1.35, "source": { "title": "Wikipedia, HMS Invincible (1907)", "url": "https://en.wikipedia.org/wiki/HMS_Invincible_(1907)" } },
+    { "id": "queenmary", "era": "wwi", "name": "HMS Queen Mary", "short": "HMS Queen Mary", "lat": 56.7, "lon": 5.9, "date": "Sank 31 May 1916", "story": "German shells detonated the battlecruiser's magazines at the Battle of Jutland, killing 1,266 of her crew; the wreck was discovered in 1991.", "depth": "~60 m", "note": "Approximate position, based on the published position of the sinking.", "dist": 1.35, "source": { "title": "Wikipedia, HMS Queen Mary", "url": "https://en.wikipedia.org/wiki/HMS_Queen_Mary" }, "approx": true },
+    { "id": "mendi", "era": "wwi", "name": "SS Mendi", "short": "SS Mendi", "lat": 50.45828, "lon": -1.33413, "date": "Sank 21 February 1917", "story": "The troopship sank after a collision in fog; almost 650 people died, most of them members of the South African Native Labour Corps.", "depth": "~36 m", "note": "", "dist": 1.6, "source": { "title": "Wikipedia, SS Mendi", "url": "https://en.wikipedia.org/wiki/SS_Mendi" } },
+    { "id": "hampshire", "era": "wwi", "name": "HMS Hampshire", "short": "HMS Hampshire", "lat": 59.11775, "lon": -3.39738, "date": "Sank 5 June 1916", "story": "The British armoured cruiser struck a German mine off Orkney; Lord Kitchener, Britain's Secretary of State for War, was among those lost.", "depth": "~62 m", "note": "The wreck lies upside down in about 55\u201370 m of water. It is a controlled war grave, and diving requires a licence.", "dist": 1.6, "source": { "title": "Wikipedia, HMS Hampshire (1903)", "url": "https://en.wikipedia.org/wiki/HMS_Hampshire_(1903)" } },
+    { "id": "scapa", "era": "wwi", "name": "German High Seas Fleet at Scapa Flow", "short": "Scapa Flow fleet", "lat": 58.89124, "lon": -3.16687, "date": "Scuttled 21 June 1919", "story": "German crews scuttled 52 of their interned warships at Scapa Flow to keep them out of Allied hands.", "depth": "~47 m", "note": "The marker is at the battleship SMS Markgraf. Seven ships remain underwater, in depths of up to 47 m; most of the fleet was salvaged.", "dist": 1.35, "source": { "title": "Wikipedia, SMS Markgraf", "url": "https://en.wikipedia.org/wiki/SMS_Markgraf" } },
+    { "id": "santamaria", "era": "exploration", "name": "Santa Mar\xEDa (unconfirmed)", "short": "Santa Mar\xEDa (unconfirmed)", "lat": 19.77, "lon": -72.06, "date": "Wrecked 24\u201325 December 1492", "story": "Columbus's flagship ran aground on Christmas Eve during his first voyage, and her timbers were used to build the fort of La Navidad.", "depth": "Unknown", "note": "Wreck never confirmed. UNESCO rejected a 2014 claim that a wreck near Cap-Ha\xEFtien was the Santa Mar\xEDa. The marker and dashed circle show only the general area.", "dist": 1.6, "source": { "title": "Wikipedia, Santa Mar\xEDa (ship)", "url": "https://en.wikipedia.org/wiki/Santa_Mar%C3%ADa_(ship)" }, "approx": true, "unconfirmed": true, "depthTitle": "Wreck depth (wreck not found)" },
+    { "id": "columbus1503", "era": "exploration", "name": "Columbus's Capitana and Santiago de Palos (unconfirmed)", "short": "Columbus's ships (unconfirmed)", "lat": 18.47, "lon": -77.18, "date": "Beached June 1503", "story": "On his fourth voyage, Columbus ran his last two sinking ships aground at St. Ann's Bay, where his crew remained stranded for about a year until rescued in 1504.", "depth": "Unknown", "note": "Wrecks never confirmed. The marker and dashed circle show the approximate area of the bay.", "dist": 1.6, "source": { "title": "Wikipedia, Fourth voyage of Columbus", "url": "https://en.wikipedia.org/wiki/Fourth_voyage_of_Columbus" }, "approx": true, "unconfirmed": true, "depthTitle": "Wreck depth (wreck not found)" },
+    { "id": "maryrose", "era": "exploration", "name": "Mary Rose (sinking site)", "short": "Mary Rose (raised)", "lat": 50.76667, "lon": -1.1, "date": "Sank 19 July 1545", "story": "Henry VIII's warship sank during the Battle of the Solent against a French fleet.", "depth": "~11 m", "note": "Most of the surviving hull was raised in 1982 and is displayed at the Mary Rose Museum in Portsmouth. The depth is that recorded at the wreck site at low tide; some remains are still on the seabed.", "dist": 1.6, "source": { "title": "Wikipedia, Mary Rose", "url": "https://en.wikipedia.org/wiki/Mary_Rose" }, "depthTitle": "Water depth where the ship sank" },
+    { "id": "sanjose", "era": "exploration", "name": "Spanish galleon San Jos\xE9", "short": "San Jos\xE9", "lat": 9.5833, "lon": -76.2569, "date": "Sank 8 June 1708", "story": "The Spanish treasure galleon exploded and sank while fighting a British squadron; Colombia announced the discovery of the wreck in 2015.", "depth": "~600 m", "note": "Approximate position. The Colombian government keeps the exact coordinates secret.", "dist": 1.6, "source": { "title": "Wikipedia, Spanish galleon San Jos\xE9", "url": "https://en.wikipedia.org/wiki/Spanish_galleon_San_Jos%C3%A9" }, "approx": true },
+    { "id": "atocha", "era": "exploration", "name": "Nuestra Se\xF1ora de Atocha", "short": "Atocha", "lat": 24.5314, "lon": -82.8306, "date": "Sank 6 September 1622", "story": "The Spanish treasure galleon sank in a hurricane; Mel Fisher's team found the main wreck in 1985 after many years of searching.", "depth": "~17 m", "note": "Much of her silver, gold and emeralds was recovered after the discovery.", "dist": 1.6, "source": { "title": "Wikipedia, Nuestra Se\xF1ora de Atocha", "url": "https://en.wikipedia.org/wiki/Nuestra_Se%C3%B1ora_de_Atocha" } },
+    { "id": "labelle", "era": "exploration", "name": "La Belle (sinking site)", "short": "La Belle", "lat": 28.4481, "lon": -96.3222, "date": "Sank 1686", "story": "La Salle's ship sank in a storm during his failed attempt to establish a French colony in Texas; archaeologists found the wreck in 1995.", "depth": "Up to 4 m", "note": "The waters were no more than about 12 ft (4 m) deep. The wreck was excavated from a cofferdam in 1996\u201397.", "dist": 1.6, "source": { "title": "Wikipedia, La Belle (ship)", "url": "https://en.wikipedia.org/wiki/La_Belle_(ship)" }, "depthTitle": "Water depth at the sinking site" },
+    { "id": "vasa", "era": "exploration", "name": "Vasa (sinking area)", "short": "Vasa (raised)", "lat": 59.3225, "lon": 18.099, "date": "Sank 10 August 1628", "story": "The Swedish warship capsized and sank on her maiden voyage, less than two kilometres into the journey.", "depth": "~32 m", "note": "Approximate area of the sinking near Beckholmen. Vasa was raised in 1961 and is now displayed at the Vasa Museum in Stockholm; she is no longer on the seabed.", "dist": 1.6, "source": { "title": "Wikipedia, Vasa (ship)", "url": "https://en.wikipedia.org/wiki/Vasa_(ship)" }, "approx": true, "depthTitle": "Water depth where the ship sank" },
     {
       id: "earhart",
       name: "Amelia Earhart last reported location",
@@ -424,8 +488,20 @@
       dist: 1.6
     }
   ];
-  function landmarkVisible(wk, wrecks, missing) {
-    return wk.id === "earhart" ? wrecks || missing : wrecks;
+  var EXISTING_ERAS = { titanic: "other", britannic: "wwi", bismarck: "wwii", indianapolis: "wwii", arizona: "wwii", fitzgerald: "other" };
+  var EXISTING_SOURCES = { titanic: "Wreck of the Titanic", britannic: "HMHS Britannic", bismarck: "German battleship Bismarck", indianapolis: "USS Indianapolis (CA-35)", arizona: "USS Arizona Memorial", fitzgerald: "SS Edmund Fitzgerald" };
+  for (const wk of WRECKS) {
+    if (!wk.era) wk.era = EXISTING_ERAS[wk.id];
+    const t = EXISTING_SOURCES[wk.id];
+    if (t && !wk.source) wk.source = { title: "Wikipedia, " + t, url: "https://en.wikipedia.org/wiki/" + encodeURIComponent(t.replace(/ /g, "_")) };
+  }
+  function eraColor(wk) {
+    if (wk.id === "earhart") return "#ff8ad8";
+    const e = ERAS.find((q) => q.id === wk.era);
+    return e ? e.color : "#ff3b30";
+  }
+  function landmarkVisible(wk, wrecks, missing, eras) {
+    return wk.id === "earhart" ? wrecks || missing : wrecks && (!eras || !wk.era || eras[wk.era]);
   }
   function positionLinePoint(bearing, km) {
     const lat = 0.8072 * Math.PI / 180, lon = -176.6165 * Math.PI / 180;
@@ -519,7 +595,7 @@
       lon: -70.36,
       dist: 2.2,
       color: "#ff6b6b",
-      text: "The Bermuda Triangle is the area between Miami, Bermuda and San Juan, Puerto Rico. Flight 19, five US Navy torpedo bombers, disappeared here on 5 December 1945, and the collier USS Cyclops vanished in March 1918. Studies of incident records find no higher rate of losses here than in other busy stretches of ocean. The triangle includes the Puerto Rico Trench, the deepest part of the Atlantic.",
+      text: "The Bermuda Triangle is the area between Miami, Bermuda and San Juan, Puerto Rico. Flight 19, five US Navy torpedo bombers, disappeared here on 5 December 1945, and the collier USS Cyclops vanished in March 1918 with more than 300 people aboard; her wreck has never been found. Studies of incident records find no higher rate of losses here than in other busy stretches of ocean. The triangle includes the Puerto Rico Trench, the deepest part of the Atlantic.",
       depth: "from shallow banks to about 8,370 m in the Puerto Rico Trench in the globe data; most of the ocean inside is about 2,800\u20135,600 m"
     }
   ];
@@ -591,6 +667,8 @@
     const markerRef = (0, import_canvas.useRef)(null);
     const tipRef = (0, import_canvas.useRef)(null);
     const overlayRef = (0, import_canvas.useRef)(null);
+    const hoverMark = (0, import_canvas.useRef)("");
+    const visibleLabels = (0, import_canvas.useRef)({});
     const projRef = (0, import_canvas.useRef)({ mode: "gl", w: 0, h: 0, mvp: null, eye: null });
     const drawOverlayRef = (0, import_canvas.useRef)(() => {
     });
@@ -1116,14 +1194,30 @@
         if (a.vis) label("337\xB0", a.x + 5, a.y - 6, "#ffb3e6");
         if (b.vis) label("157\xB0", b.x + 5, b.y + 6, "#ffb3e6");
       }
+      const zoomed = pr.mode === "gl" && V.current.dist <= 1.85;
+      const visibleMarks = [];
+      visibleLabels.current = {};
       for (const wk of WRECKS) {
-        if (!landmarkVisible(wk, P0.wrecks, P0.missing)) continue;
+        if (!landmarkVisible(wk, P0.wrecks, P0.missing, P0.eras)) continue;
         const q = projectPt(llVec(wk.lat, wk.lon), pr);
         if (!q.vis) continue;
+        visibleMarks.push({ wk, x: q.x, y: q.y });
         const selected = !!P0.sel && P0.sel.kind === "wreck" && P0.sel.id === wk.id;
-        const r = selected ? 8 : 6;
+        const hovered = hoverMark.current === wk.id;
+        const color = eraColor(wk);
+        const r = selected ? 7 : hovered ? 6 : 4;
+        if (wk.unconfirmed) {
+          x.beginPath();
+          const ring = circleRing(wk.lat, wk.lon, wk.id === "santamaria" ? 22 : 10, 48).map((p) => llVec(p[0], p[1]));
+          traceRing(x, ring, pr, true);
+          x.setLineDash([4, 3]);
+          x.strokeStyle = color;
+          x.lineWidth = 1.5;
+          x.stroke();
+          x.setLineDash([]);
+        }
         x.beginPath();
-        if (wk.id === "earhart") x.arc(q.x, q.y, r + 1, 0, Math.PI * 2);
+        if (wk.id === "earhart" || wk.unconfirmed) x.arc(q.x, q.y, r + 1, 0, Math.PI * 2);
         else {
           x.moveTo(q.x, q.y - r);
           x.lineTo(q.x + r, q.y);
@@ -1131,19 +1225,33 @@
           x.lineTo(q.x - r, q.y);
           x.closePath();
         }
-        x.fillStyle = selected ? "#ffffff" : wk.id === "earhart" ? "#ff8ad8" : "#ff3b30";
+        x.fillStyle = selected ? "#ffffff" : wk.unconfirmed ? "rgba(20,15,5,0.8)" : color;
         x.fill();
-        x.lineWidth = 2;
-        x.strokeStyle = "#1a0500";
+        x.lineWidth = wk.unconfirmed ? 2 : 1.4;
+        x.strokeStyle = wk.unconfirmed ? color : "#1a0500";
         x.stroke();
         if (selected) {
           x.beginPath();
           x.arc(q.x, q.y, r + 5, 0, Math.PI * 2);
-          x.strokeStyle = wk.id === "earhart" ? "#ff8ad8" : "#ff3b30";
+          x.strokeStyle = color;
           x.lineWidth = 2;
           x.stroke();
         }
-        label(wk.short, q.x + r + 4, q.y, "#ffffff");
+      }
+      const priority = (wk) => hoverMark.current === wk.id ? 0 : !!P0.sel && P0.sel.kind === "wreck" && P0.sel.id === wk.id ? 1 : 2;
+      visibleMarks.sort((a, b) => priority(a.wk) - priority(b.wk));
+      const placed = [];
+      for (const m of visibleMarks) {
+        const prty = priority(m.wk);
+        if (!zoomed && prty === 2) continue;
+        const tw = x.measureText(m.wk.short).width;
+        const lx = m.x + (prty === 1 ? 11 : 9), ly = m.y;
+        const box = { x: lx - 2, y: ly - 8, w: tw + 4, h: 16 };
+        const clash = placed.some((o) => box.x < o.x + o.w && box.x + box.w > o.x && box.y < o.y + o.h && box.y + box.h > o.y);
+        if (clash && prty === 2) continue;
+        placed.push(box);
+        label(m.wk.short, lx, ly, "#ffffff");
+        visibleLabels.current[m.wk.id] = box;
       }
     }
     drawOverlayRef.current = drawOverlay;
@@ -1151,7 +1259,7 @@
       dirty.current = true;
       drawOverlayRef.current();
       if (mode === "2d") drawFlat();
-    }, [props.wrecks, props.missing, props.sel, mode]);
+    }, [props.wrecks, props.missing, props.sel, props.eras, mode]);
     function hitOverlay(clientX, clientY) {
       const wrap = wrapRef.current;
       if (!wrap) return null;
@@ -1162,14 +1270,12 @@
       let nearest = null;
       let best = 23;
       for (const wk of WRECKS) {
-        if (!landmarkVisible(wk, P0.wrecks, P0.missing)) continue;
+        if (!landmarkVisible(wk, P0.wrecks, P0.missing, P0.eras)) continue;
         const q = projectPt(llVec(wk.lat, wk.lon), pr);
         if (!q.vis) continue;
         let distance = Math.hypot(q.x - sx, q.y - sy);
-        const selected = !!P0.sel && P0.sel.kind === "wreck" && P0.sel.id === wk.id;
-        const labelLeft = q.x + (selected ? 8 : 6) + 4;
-        const labelWidth = wk.short.length * 7;
-        if (sx >= labelLeft && sx <= labelLeft + labelWidth && Math.abs(sy - q.y) <= 9) distance = Math.min(distance, 21);
+        const lb = visibleLabels.current[wk.id];
+        if (lb && sx >= lb.x && sx <= lb.x + lb.w && sy >= lb.y && sy <= lb.y + lb.h) distance = Math.min(distance, 21);
         if (distance < best) {
           best = distance;
           nearest = wk;
@@ -1276,17 +1382,24 @@
       const g = P.current.grid;
       const ll = screenToLL(e.clientX, e.clientY);
       const tipEl = tipRef.current;
+      const hoverHit = hitOverlay(e.clientX, e.clientY);
+      const hoverId = hoverHit && hoverHit.sel.kind === "wreck" ? hoverHit.sel.id : "";
+      if (hoverMark.current !== hoverId) {
+        hoverMark.current = hoverId;
+        dirty.current = true;
+        if (mode === "2d") drawOverlayRef.current();
+      }
       if (!g || !ll) {
         setTip("");
         return;
       }
       const r = readPoint(g, ll.lat, ll.lon);
       let s = fmtLL(r.lat, r.lon) + " \xB7 ";
-      const hovered = hitOverlay(e.clientX, e.clientY);
+      const hovered = hoverHit;
       const hoveredWreck = hovered && hovered.sel.kind === "wreck" ? WRECKS.find((w) => w.id === hovered.sel.id) : void 0;
       if (hoveredWreck) {
         const d = PUBLISHED_DEPTHS[hoveredWreck.id];
-        s = hoveredWreck.short + " \xB7 " + d.water + " \xB7 " + d.m + " (" + d.ft + ")";
+        s = hoveredWreck.short + " \xB7 " + d.water + " \xB7 " + (d.ft ? d.m + " (" + d.ft + ")" : "depth unknown");
       } else if (r.cls === 1) s += r.elev >= 0 ? "Land, " + fmtInt(r.elev) + " m above sea level" : "Land, " + fmtInt(-r.elev) + " m below sea level";
       else if (r.cls === 2) s += "Lake / inland water, bed or surface " + fmtInt(r.elev) + " m";
       else s += "Depth " + fmtInt(Math.max(0, -r.elev)) + " m";
@@ -1325,6 +1438,11 @@
     };
     const onLeave = () => {
       setTip("");
+      if (hoverMark.current) {
+        hoverMark.current = "";
+        dirty.current = true;
+        if (mode === "2d") drawOverlayRef.current();
+      }
     };
     (0, import_canvas.useEffect)(() => {
       const el = wrapRef.current;
@@ -1410,7 +1528,7 @@
     const d = PUBLISHED_DEPTHS[props.id];
     if (!wk || !d) return null;
     const sub = { color: theme.text.secondary, fontSize: 14 };
-    return /* @__PURE__ */ React.createElement("div", { "data-landmark": wk.id, style: { border: "1px solid " + theme.border.default, borderRadius: 12, padding: "14px 16px", fontFamily: theme.font.family, minHeight: 120, boxSizing: "border-box" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 24 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 260px" } }, /* @__PURE__ */ React.createElement("div", { style: sub }, wk.id === "earhart" ? "Depth of the surrounding sea" : "Water depth at the wreck"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 30, lineHeight: "36px", color: theme.text.primary, fontWeight: 600, marginTop: 2 } }, d.m, " ", /* @__PURE__ */ React.createElement("span", { style: { fontSize: 18, color: theme.text.secondary, fontWeight: 400 } }, "\xB7 ", d.ft)), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, marginTop: 6 } }, d.water, " \xB7 ", wk.name)), /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 220px" } }, /* @__PURE__ */ React.createElement("div", { style: sub }, wk.id === "earhart" ? "Estimated location" : wk.id === "indianapolis" ? "Approximate location" : "Location of the wreck"), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, fontSize: 18, marginTop: 2 } }, fmtLL(wk.lat, wk.lon)), /* @__PURE__ */ React.createElement("div", { style: { ...sub, marginTop: 4 } }, "Decimal: ", wk.lat.toFixed(3), ", ", wk.lon.toFixed(3)))));
+    return /* @__PURE__ */ React.createElement("div", { "data-landmark": wk.id, style: { border: "1px solid " + theme.border.default, borderRadius: 12, padding: "14px 16px", fontFamily: theme.font.family, minHeight: 120, boxSizing: "border-box" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 24 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 260px" } }, /* @__PURE__ */ React.createElement("div", { style: sub }, wk.depthTitle ? wk.depthTitle : wk.id === "earhart" ? "Depth of the surrounding sea" : "Water depth at the wreck"), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 30, lineHeight: "36px", color: theme.text.primary, fontWeight: 600, marginTop: 2 } }, d.m, " ", d.ft ? /* @__PURE__ */ React.createElement("span", { style: { fontSize: 18, color: theme.text.secondary, fontWeight: 400 } }, "\xB7 ", d.ft) : null), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, marginTop: 6 } }, d.water, " \xB7 ", wk.name)), /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 220px" } }, /* @__PURE__ */ React.createElement("div", { style: sub }, wk.id === "earhart" ? "Estimated location" : wk.id === "indianapolis" || wk.approx ? "Approximate location" : wk.id === "maryrose" || wk.id === "vasa" || wk.id === "labelle" ? "Sinking site" : "Location of the wreck"), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, fontSize: 18, marginTop: 2 } }, fmtLL(wk.lat, wk.lon)), /* @__PURE__ */ React.createElement("div", { style: { ...sub, marginTop: 4 } }, "Decimal: ", wk.lat.toFixed(3), ", ", wk.lon.toFixed(3)))));
   }
   function OverlayInfo(props) {
     const theme = (0, import_canvas.useGrokTheme)();
@@ -1419,7 +1537,7 @@
     if (props.sel.kind === "wreck") {
       const wk = WRECKS.find((w) => w.id === props.sel.id);
       if (!wk) return null;
-      return /* @__PURE__ */ React.createElement("div", { style: box }, /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, fontWeight: 600, fontSize: 18 } }, wk.name), /* @__PURE__ */ React.createElement("div", { style: sub }, wk.date, wk.id === "earhart" ? " \xB7 estimated location" : "", " \xB7 ", fmtLL(wk.lat, wk.lon)), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, marginTop: 6 } }, wk.story), wk.note ? /* @__PURE__ */ React.createElement("div", { style: { ...sub, marginTop: 6 } }, wk.note) : null);
+      return /* @__PURE__ */ React.createElement("div", { style: box }, /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, fontWeight: 600, fontSize: 18 } }, wk.name), /* @__PURE__ */ React.createElement("div", { style: sub }, wk.date, wk.id === "earhart" ? " \xB7 estimated location" : "", " \xB7 ", fmtLL(wk.lat, wk.lon)), /* @__PURE__ */ React.createElement("div", { style: { color: theme.text.primary, marginTop: 6 } }, wk.story), wk.note ? /* @__PURE__ */ React.createElement("div", { style: { ...sub, marginTop: 6 } }, wk.note) : null, wk.source ? /* @__PURE__ */ React.createElement("div", { style: { ...sub, marginTop: 6 } }, "Source: ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: wk.source.url, target: "_blank", rel: "noreferrer" }, wk.source.title)) : null);
     }
     const z = ZONES.find((q) => q.id === props.sel.id);
     if (!z) return null;
@@ -1469,6 +1587,14 @@
     const [spin, setSpin] = (0, import_canvas.useState)(false);
     const [pick, setPick] = (0, import_canvas.useState)(null);
     const [wrecks, setWrecks] = (0, import_canvas.useState)(false);
+    const [eras, setEras] = (0, import_canvas.useState)({ exploration: true, wwi: true, wwii: true, other: true });
+    const setEra = (id, v) => {
+      setEras((prev) => ({ ...prev, [id]: v }));
+      if (!v && sel && sel.kind === "wreck") {
+        const wk = WRECKS.find((w) => w.id === sel.id);
+        if (wk && wk.era === id) setSel(null);
+      }
+    };
     const [missing, setMissing] = (0, import_canvas.useState)(false);
     const [sel, setSel] = (0, import_canvas.useState)(null);
     const keyRef = (0, import_canvas.useRef)(0);
@@ -1561,7 +1687,7 @@
       } }), /* @__PURE__ */ React.createElement(import_canvas.Toggle, { label: "Still missing", value: missing, onChange: (v) => {
         setMissing(v);
         if (!v && sel && (sel.kind === "zone" || sel.kind === "wreck" && sel.id === "earhart" && !wrecks)) setSel(null);
-      } }), /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, failed ? "Some depth data could not be loaded." : grid ? "Depth data loaded: 2\u2032 global grid" : "Loading depth data\u2026 " + loadedN + "/16")), /* @__PURE__ */ React.createElement(Globe, { grid, exag, spin, pick, onPick, wrecks, missing, sel, onSelect }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Go to:"), SPOTS.map((s) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: s.name, label: s.name, variant: "quiet", onClick: () => jump(s) }))), wrecks ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Historic wrecks:"), WRECKS.filter((wk) => wk.id !== "earhart").map((wk) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: wk.id, label: wk.short, variant: "quiet", onClick: () => goWreck(wk) }))) : null, missing ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Still missing:"), ZONES.map((z) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: z.id, label: z.name.replace(" \xB7 ", ": "), variant: "quiet", onClick: () => goZone(z) }))) : null, wrecks || missing ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, alignItems: "center" } }, WRECKS.filter((wk) => wk.id === "earhart").map((wk) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: wk.id, label: wk.name, variant: "quiet", onClick: () => goWreck(wk) }))) : null, /* @__PURE__ */ React.createElement("div", { style: { marginTop: 12 } }, sel && sel.kind === "wreck" ? /* @__PURE__ */ React.createElement(LandmarkReadout, { id: sel.id }) : /* @__PURE__ */ React.createElement(Readout, { r: reading, loading: !grid }), sel ? /* @__PURE__ */ React.createElement(OverlayInfo, { sel, r: reading }) : null), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement(Legend, null)), /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", style: { position: "absolute", left: 0, top: 0, width: 2, height: 2, overflow: "hidden", opacity: 0.01, pointerEvents: "none" } }, /* @__PURE__ */ React.createElement("div", { ref: (el) => {
+      } }), /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, failed ? "Some depth data could not be loaded." : grid ? "Depth data loaded: 2\u2032 global grid" : "Loading depth data\u2026 " + loadedN + "/16")), wrecks ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", marginBottom: 10, fontFamily: theme.font.family } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13 } }, "Wreck eras:"), ERAS.map((er) => /* @__PURE__ */ React.createElement("div", { key: er.id, style: { display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { display: "inline-block", width: 9, height: 9, background: er.color, border: "1px solid " + theme.border.default, transform: "rotate(45deg)" } }), /* @__PURE__ */ React.createElement(import_canvas.Toggle, { label: er.label, value: eras[er.id], onChange: (v) => setEra(er.id, v) })))) : null, /* @__PURE__ */ React.createElement(Globe, { eras, grid, exag, spin, pick, onPick, wrecks, missing, sel, onSelect }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Go to:"), SPOTS.map((s) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: s.name, label: s.name, variant: "quiet", onClick: () => jump(s) }))), wrecks ? /* @__PURE__ */ React.createElement("div", { style: { marginTop: 12 } }, ERAS.filter((er) => eras[er.id]).map((er) => /* @__PURE__ */ React.createElement("div", { key: er.id, "data-era": er.id, style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family, minWidth: 150 } }, er.label, ":"), WRECKS.filter((wk) => wk.era === er.id && wk.id !== "earhart").map((wk) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: wk.id, label: wk.short, variant: "quiet", onClick: () => goWreck(wk) }))))) : null, missing ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: theme.text.secondary, fontSize: 13, fontFamily: theme.font.family } }, "Still missing:"), ZONES.map((z) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: z.id, label: z.name.replace(" \xB7 ", ": "), variant: "quiet", onClick: () => goZone(z) }))) : null, wrecks || missing ? /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, alignItems: "center" } }, WRECKS.filter((wk) => wk.id === "earhart").map((wk) => /* @__PURE__ */ React.createElement(import_canvas.Button, { key: wk.id, label: wk.name, variant: "quiet", onClick: () => goWreck(wk) }))) : null, /* @__PURE__ */ React.createElement("div", { style: { marginTop: 12 } }, sel && sel.kind === "wreck" ? /* @__PURE__ */ React.createElement(LandmarkReadout, { id: sel.id }) : /* @__PURE__ */ React.createElement(Readout, { r: reading, loading: !grid }), sel ? /* @__PURE__ */ React.createElement(OverlayInfo, { sel, r: reading }) : null), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement(Legend, null)), /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", style: { position: "absolute", left: 0, top: 0, width: 2, height: 2, overflow: "hidden", opacity: 0.01, pointerEvents: "none" } }, /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-00"] = el;
       }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-00.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-01"] = el;
@@ -1594,7 +1720,7 @@
       }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-32.webp", alt: "Ocean depth data tile" })), /* @__PURE__ */ React.createElement("div", { ref: (el) => {
         hosts.current["depth-tile-33"] = el;
       }, style: { width: TW } }, /* @__PURE__ */ React.createElement(import_canvas.Image, { src: "depth-tile-33.webp", alt: "Ocean depth data tile" })))),
-      /* @__PURE__ */ React.createElement(import_canvas.Section, { heading: "About the data" }, /* @__PURE__ */ React.createElement(import_canvas.Text, null, `Depths and elevations come from NOAA's ETOPO 2022 global relief model. The full 15 arc-second model was averaged to 2 arc-minutes, so each reading is the average over a cell about 3.7 km across (smaller toward the poles). Narrow trenches are smoothed by that averaging: the Challenger Deep, about 10,935 m deep, reads about 10,476 m here. Land, ocean and lakes are separated with Natural Earth's 1:10 million land and lake outlines. The Historic wrecks layer uses published wreck positions: RMS Titanic 41\xB043\u203232\u2033N 49\xB056\u203249\u2033W, about 3,800 m (Wikipedia, "Wreck of the Titanic"); HMHS Britannic 37\xB042\u203205\u2033N 24\xB017\u203202\u2033E, about 122 m (Wikipedia, "HMHS Britannic"); Bismarck 48\xB010\u2032N 16\xB012\u2032W, about 4,791 m (Wikipedia, "German battleship Bismarck"); USS Indianapolis about 12\xB002\u2032N 134\xB048\u2032E, about 5,500 m, an approximate published position (Shipwreck Finder; Wikipedia notes the released coordinates are for the general area); USS Arizona Memorial 21\xB021\u203254\u2033N 157\xB057\u203200\u2033W, in about 38 ft of water (Wikipedia, "USS Arizona Memorial"; National Park Service). RMS Olympic, Titanic's other sister, was scrapped at Jarrow from 1935 and is not a wreck. The Still missing layer uses MH370 search outlines and the 7th arc published by the Australian Transport Safety Bureau and redrawn at theseventharc.com, the last radar contact at 6.578\xB0N 96.341\xB0E, and the positions of Howland Island (0\xB048\u203226\u2033N 176\xB037\u203200\u2033W) and Nikumaroro (4\xB040\u203232\u2033S 174\xB031\u203204\u2033W) from Wikipedia. Search zones are areas, not confirmed crash sites. The Bermuda Triangle is drawn as the triangle between Miami (25.76\xB0N 80.19\xB0W), Bermuda (32.30\xB0N 64.78\xB0W) and San Juan, Puerto Rico (18.47\xB0N 66.11\xB0W). For lakes and the Caspian Sea the value shown is the elevation of the lake bed or surface relative to sea level, not the depth below the lake surface. When a wreck is selected, the main readout shows the published depth of that wreck.`), /* @__PURE__ */ React.createElement(import_canvas.Text, null, "SS Edmund Fitzgerald: 46\xB059.9\u2032N 85\xB006.6\u2032W, 530 ft (162 m) below the surface of Lake Superior, according to the ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://apps.dtic.mil/sti/html/tr/ADA049806/index.html", target: "_blank", rel: "noreferrer" }, "U.S. Coast Guard 1977 marine casualty report"), " (", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://us-data.org/mi/glm/report/uscg/edmund-fitzgerald-1977/uscg-report-pp48.txt", target: "_blank", rel: "noreferrer" }, "wreck position text"), "). The ship sank on 10 November 1975 with all 29 crew (", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://www.ntsb.gov/investigations/Pages/DCA76AM001.aspx", target: "_blank", rel: "noreferrer" }, "NTSB"), ")."), /* @__PURE__ */ React.createElement(import_canvas.Text, null, "Amelia Earhart's last reported location: the last message at 08:43 on 2 July 1937 is recorded in the ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://www.archives.gov/college-park/highlights/earhart-log", target: "_blank", rel: "noreferrer" }, "USCGC Itasca radio log, U.S. National Archives"), "; its wording and the 157\xB0/337\xB0 line through Howland Island are described in ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://tighar.org/Projects/Earhart/Archives/Forum/FAQs/navigation.html", target: "_blank", rel: "noreferrer" }, "TIGHAR's navigation FAQ"), ". The marker is an estimate at Howland Island."))
+      /* @__PURE__ */ React.createElement(import_canvas.Section, { heading: "About the data" }, /* @__PURE__ */ React.createElement(import_canvas.Text, null, `Depths and elevations come from NOAA's ETOPO 2022 global relief model. The full 15 arc-second model was averaged to 2 arc-minutes, so each reading is the average over a cell about 3.7 km across (smaller toward the poles). Narrow trenches are smoothed by that averaging: the Challenger Deep, about 10,935 m deep, reads about 10,476 m here. Land, ocean and lakes are separated with Natural Earth's 1:10 million land and lake outlines. The Historic wrecks layer uses published wreck positions: RMS Titanic 41\xB043\u203232\u2033N 49\xB056\u203249\u2033W, about 3,800 m (Wikipedia, "Wreck of the Titanic"); HMHS Britannic 37\xB042\u203205\u2033N 24\xB017\u203202\u2033E, about 122 m (Wikipedia, "HMHS Britannic"); Bismarck 48\xB010\u2032N 16\xB012\u2032W, about 4,791 m (Wikipedia, "German battleship Bismarck"); USS Indianapolis about 12\xB002\u2032N 134\xB048\u2032E, about 5,500 m, an approximate published position (Shipwreck Finder; Wikipedia notes the released coordinates are for the general area); USS Arizona Memorial 21\xB021\u203254\u2033N 157\xB057\u203200\u2033W, in about 38 ft of water (Wikipedia, "USS Arizona Memorial"; National Park Service). RMS Olympic, Titanic's other sister, was scrapped at Jarrow from 1935 and is not a wreck. The Still missing layer uses MH370 search outlines and the 7th arc published by the Australian Transport Safety Bureau and redrawn at theseventharc.com, the last radar contact at 6.578\xB0N 96.341\xB0E, and the positions of Howland Island (0\xB048\u203226\u2033N 176\xB037\u203200\u2033W) and Nikumaroro (4\xB040\u203232\u2033S 174\xB031\u203204\u2033W) from Wikipedia. Search zones are areas, not confirmed crash sites. The Bermuda Triangle is drawn as the triangle between Miami (25.76\xB0N 80.19\xB0W), Bermuda (32.30\xB0N 64.78\xB0W) and San Juan, Puerto Rico (18.47\xB0N 66.11\xB0W). For lakes and the Caspian Sea the value shown is the elevation of the lake bed or surface relative to sea level, not the depth below the lake surface. When a wreck is selected, the main readout shows the published depth of that wreck.`), /* @__PURE__ */ React.createElement(import_canvas.Text, null, "SS Edmund Fitzgerald: 46\xB059.9\u2032N 85\xB006.6\u2032W, 530 ft (162 m) below the surface of Lake Superior, according to the ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://apps.dtic.mil/sti/html/tr/ADA049806/index.html", target: "_blank", rel: "noreferrer" }, "U.S. Coast Guard 1977 marine casualty report"), " (", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://us-data.org/mi/glm/report/uscg/edmund-fitzgerald-1977/uscg-report-pp48.txt", target: "_blank", rel: "noreferrer" }, "wreck position text"), "). The ship sank on 10 November 1975 with all 29 crew (", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://www.ntsb.gov/investigations/Pages/DCA76AM001.aspx", target: "_blank", rel: "noreferrer" }, "NTSB"), ")."), /* @__PURE__ */ React.createElement(import_canvas.Text, null, "Amelia Earhart's last reported location: the last message at 08:43 on 2 July 1937 is recorded in the ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://www.archives.gov/college-park/highlights/earhart-log", target: "_blank", rel: "noreferrer" }, "USCGC Itasca radio log, U.S. National Archives"), "; its wording and the 157\xB0/337\xB0 line through Howland Island are described in ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://tighar.org/Projects/Earhart/Archives/Forum/FAQs/navigation.html", target: "_blank", rel: "noreferrer" }, "TIGHAR's navigation FAQ"), ". The marker is an estimate at Howland Island."), /* @__PURE__ */ React.createElement(import_canvas.Text, null, "Additional wreck positions and depths, for the Age of Exploration, World War I and World War II, come mainly from the Wikipedia article and Wikidata record for each ship; selecting a wreck shows its source. Other sources are the ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://www.heritagegateway.org.uk/Gateway/Results_Single.aspx?uid=6ca821d5-44b3-4c0e-994c-44793d120070&resourceID=19191", target: "_blank", rel: "noreferrer" }, "Heritage Gateway record"), " for SS Mendi, ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://oceanexplorer.noaa.gov/photogrammetry/uss-yorktown-cv-5-2025/", target: "_blank", rel: "noreferrer" }, "NOAA"), " for USS Yorktown, ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://www.warhistoryonline.com/instant-articles/petrel.html", target: "_blank", rel: "noreferrer" }, "War History Online"), " for Kaga, ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://battle-of-jutland.com/battleships/hms-queen-mary-wreck/", target: "_blank", rel: "noreferrer" }, "Battle of Jutland"), " for HMS Queen Mary, ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://www.cunardshipwrecks.com/wrecks/lancastria.html", target: "_blank", rel: "noreferrer" }, "Cunard Shipwrecks"), " for Lancastria, ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://www.texasbeyondhistory.net/belle/excavations.html", target: "_blank", rel: "noreferrer" }, "Texas Beyond History"), " for La Belle, and ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://www.mdpi.com/2072-4292/18/1/45", target: "_blank", rel: "noreferrer" }, "MDPI"), " for the remains of Tirpitz. The approximate areas for Columbus's lost ships refer to ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://en.wikipedia.org/wiki/La_Navidad", target: "_blank", rel: "noreferrer" }, "La Navidad"), " and ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://en.wikipedia.org/wiki/Saint_Ann%27s_Bay", target: "_blank", rel: "noreferrer" }, "St. Ann's Bay"), "; ", /* @__PURE__ */ React.createElement("a", { style: { color: theme.text.primary }, href: "https://www.theguardian.com/science/2014/oct/06/haiti-shipwreck-not-christopher-columbus-santa-maria", target: "_blank", rel: "noreferrer" }, "The Guardian"), " reported UNESCO's rejection of the 2014 Santa Mar\xEDa claim."))
     );
   }
   window.DepthApp = App;
